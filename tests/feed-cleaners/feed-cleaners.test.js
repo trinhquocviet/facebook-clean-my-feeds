@@ -4,11 +4,12 @@ import {
   mopUpTheGroupsFeed,
   mopUpTheSearchFeed,
   mopUpTheProfilePage,
+  mopUpTheReelFeed,
   mp_hideBox,
   mp_stopTrackingDirtIntoMyHouse,
   createFeedCleaners
 } from '@/modules/feed-cleaners/index.js';
-import { postAtt } from '@/constants/index.js';
+import { postAtt, postPropDS } from '@/constants/index.js';
 import { createSharedDom } from '../shared/happy-dom.js';
 
 describe('modules/feed-cleaners', () => {
@@ -107,6 +108,72 @@ describe('modules/feed-cleaners', () => {
 
       expect(hiddenPost).toBe(post);
       expect(hiddenReason).toBe('People You May Know');
+    });
+
+    it('skips re-scanning settled unchanged surviving posts and invalidates on DOM mutation', () => {
+      dom.setHTML(`
+        <div role="main">
+          <div role="feed">
+            <h3 dir="auto">News Feed</h3>
+            <div>
+              <div data-pagelet="FeedUnit_1">
+                <div><div><div><div id="clean-post"><p>Friend update</p></div></div></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `);
+      const mainColumn = dom.document.querySelector('div[role="main"]');
+      const post = dom.document.getElementById('clean-post');
+      post[postPropDS] = 10;
+
+      let checkCount = 0;
+      const runPass = () => mopUpTheNewsFeed({
+        VARS: { ...VARS, scanCountMaxLoop: 10 },
+        KeyWords,
+        isTheHouseDirty: () => [mainColumn, null],
+        postObscurer: {
+          nf_isPostAlreadyHidden: () => {
+            checkCount++;
+            return false;
+          },
+          nf_hidePost: () => {},
+          hideFeature: () => {},
+          hideBlock: () => {}
+        },
+        doc: dom.document
+      });
+
+      runPass();
+      expect(checkCount).toBe(1);
+
+      runPass();
+      expect(checkCount).toBe(1);
+
+      const extra = dom.document.createElement('span');
+      extra.textContent = 'New comment';
+      post.appendChild(extra);
+
+      runPass();
+      expect(checkCount).toBe(2);
+    });
+  });
+
+  describe('mopUpTheReelFeed', () => {
+    it('skips DOM query when document is hidden and clears timer when isRF is false', () => {
+      const fakeDoc = {
+        hidden: true,
+        querySelectorAll: () => {
+          throw new Error('should not query while hidden');
+        }
+      };
+
+      mopUpTheReelFeed('router', VARS, fakeDoc);
+      expect(VARS.isRF_InTimeoutMode).toBe(true);
+
+      VARS.isRF = false;
+      mopUpTheReelFeed('router', VARS, fakeDoc);
+      expect(VARS.isRF_InTimeoutMode).toBe(false);
     });
   });
 

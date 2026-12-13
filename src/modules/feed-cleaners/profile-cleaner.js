@@ -1,47 +1,20 @@
-/**
- * Profile Page Cleaner Module
- * Part of FB - Clean My Feeds
- *
- * Implements the mopping pipeline for user Profile Pages:
- * processes profile feed stream, filters blocked keywords,
- * suppresses animated GIFs, pauses GIF comments, and removes info boxes.
- *
- * @module modules/feed-cleaners/profile-cleaner
- */
-
-import { mainColumnAtt } from '@/constants/index.js';
 import {
   nf_hasAnimatedGifContent,
   pp_isBlockedText,
   swatTheMosquitos,
   scrubInfoBoxes
 } from '@/modules/detection/index.js';
+import { stampContainerClean } from '@/modules/dirty-checker/index.js';
+import {
+  buildCleanerOptionsSignature,
+  isSettledPostUnchanged,
+  recordSettledPost
+} from './post-cache.js';
 
-/**
- * Mops up and purges unwanted content from Facebook Profile pages.
- *
- * ## Strategy
- * User timeline wall posts render inside `div[role="main"]` with a specific column hierarchy:
- * `div[role="main"] > div > div > div > div:nth-of-type(2) > div:not([class]) > div > div[class]`.
- * This cleaner applies blocked keyword filters, suppresses animated GIF posts,
- * pauses animated GIF comments, and removes regulatory info overlays.
- *
- * ## Fast Exit Gate
- * If no profile-related options (`PP_BLOCKED_ENABLED`, `GLOBAL_BLOCKED_ENABLED`,
- * `PP_ANIMATED_GIFS_POSTS`, `PP_ANIMATED_GIFS_PAUSE`) are active, exits immediately without
- * running expensive DOM queries or dirty checks.
- *
- * @param {Object} context - Standard runtime context
- * @param {Object} context.VARS - Application state
- * @param {Object} context.KeyWords - Localized keywords
- * @param {Object} context.postObscurer - Obscurer utilities (nf_hidePost, hideBlock, etc.)
- * @param {Function} [context.isTheHouseDirty] - Dirty check function
- * @param {Function} [context.pp_isTheHouseDirty] - Profile page dirty check function
- * @param {Object} context.masterKeyWords - Keyword master dictionary
- * @param {Document} [context.doc=document] - DOM document
- * @param {Window} [context.windowObj=window] - Browser window
- * @param {Document} [overrideDoc] - Optional document override
- */
+const PROFILE_POSTS_QUERY =
+  'div[role="main"] > div > div > div > div:nth-of-type(2) > div:not([class]) > div > div[class]';
+const scannedProfilePostsCache = new WeakMap();
+
 export function mopUpTheProfilePage({
   VARS,
   KeyWords,
@@ -58,7 +31,6 @@ export function mopUpTheProfilePage({
     VARS.Options?.PP_ANIMATED_GIFS_POSTS ||
     VARS.Options?.PP_ANIMATED_GIFS_PAUSE;
 
-  // Fast exit if no profile page features are toggled on
   if (!proceed) {
     return;
   }
@@ -77,12 +49,16 @@ export function mopUpTheProfilePage({
   } = postObscurer || {};
 
   if (mainColumn) {
-    // Query individual user timeline wall posts
-    const query = 'div[role="main"] > div > div > div > div:nth-of-type(2) > div:not([class]) > div > div[class]';
-    const posts = actualDoc ? Array.from(actualDoc.querySelectorAll(query)) : [];
+    const posts = actualDoc ? actualDoc.querySelectorAll(PROFILE_POSTS_QUERY) : [];
+    const optionsSig = posts.length > 0 ? buildCleanerOptionsSignature(VARS) : '';
 
-    for (const post of posts) {
-      if (post.innerHTML.length === 0) {
+    for (let i = 0; i < posts.length; i++) {
+      const post = posts[i];
+      if (post.firstChild === null) {
+        continue;
+      }
+
+      if (isSettledPostUnchanged(scannedProfilePostsCache, post, optionsSig)) {
         continue;
       }
 
@@ -111,23 +87,19 @@ export function mopUpTheProfilePage({
         if (VARS.hideAnInfoBox) {
           scrubInfoBoxes(post, VARS, KeyWords, masterKeyWords, hideBlock);
         }
+        recordSettledPost(scannedProfilePostsCache, post, optionsSig);
       }
     }
 
-    if (mainColumn.setAttribute) {
-      mainColumn.setAttribute(mainColumnAtt, (mainColumn.innerHTML?.length ?? 0).toString());
-    }
+    stampContainerClean(mainColumn);
     VARS.noChangeCounter = 0;
   }
 
-  // Handle media/photo modal dialog if currently active
   if (elDialog) {
     if (VARS.Options?.PP_ANIMATED_GIFS_PAUSE) {
       swatTheMosquitos(elDialog, windowObj);
     }
-    if (elDialog.setAttribute) {
-      elDialog.setAttribute(mainColumnAtt, (elDialog.innerHTML?.length ?? 0).toString());
-    }
+    stampContainerClean(elDialog);
     VARS.noChangeCounter = 0;
   }
 }

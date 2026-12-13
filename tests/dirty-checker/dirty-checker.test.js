@@ -4,7 +4,9 @@ import {
   mp_isTheHouseDirty,
   sf_isTheHouseDirty,
   vf_isTheHouseDirty,
-  pp_isTheHouseDirty
+  pp_isTheHouseDirty,
+  stampContainerClean,
+  resetDirtyCheckerCache
 } from '@/modules/dirty-checker/index.js';
 import { createInitialState } from '@/state/index.js';
 import { mainColumnAtt } from '@/constants/index.js';
@@ -16,6 +18,7 @@ describe('modules/dirty-checker', () => {
 
   beforeEach(() => {
     dom.reset();
+    resetDirtyCheckerCache();
     VARS = createInitialState();
   });
 
@@ -48,6 +51,38 @@ describe('modules/dirty-checker', () => {
       const [resCol, resDlg] = isTheHouseDirty(VARS, dom.document);
       expect(resCol).toBe(null);
       expect(resDlg).toBe(null);
+    });
+
+    it('skips innerHTML serialization on quiet ticks and catches same-tick synchronous mutations', () => {
+      dom.setHTML('<div role="navigation"></div><div role="main"><div>initial</div></div>');
+      const mainCol = dom.document.querySelector('div[role="main"]');
+
+      const [firstCol] = isTheHouseDirty(VARS, dom.document);
+      expect(firstCol).toBe(mainCol);
+      stampContainerClean(mainCol);
+
+      let innerHtmlReads = 0;
+      const origDesc = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(mainCol), 'innerHTML')
+        || Object.getOwnPropertyDescriptor(dom.window.Element.prototype, 'innerHTML');
+      Object.defineProperty(mainCol, 'innerHTML', {
+        configurable: true,
+        get() {
+          innerHtmlReads++;
+          return origDesc.get.call(this);
+        }
+      });
+
+      const [quietCol] = isTheHouseDirty(VARS, dom.document);
+      expect(quietCol).toBe(null);
+      expect(innerHtmlReads).toBe(0);
+
+      const newNode = dom.document.createElement('div');
+      newNode.textContent = 'a'.repeat(50);
+      mainCol.appendChild(newNode);
+
+      const [dirtyCol] = isTheHouseDirty(VARS, dom.document);
+      expect(dirtyCol).toBe(mainCol);
+      expect(innerHtmlReads).toBe(1);
     });
   });
 

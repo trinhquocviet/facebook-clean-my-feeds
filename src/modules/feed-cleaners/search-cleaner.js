@@ -1,42 +1,19 @@
-/**
- * Search Feed Cleaner Module
- * Part of FB - Clean My Feeds
- *
- * Implements the mopping pipeline for Facebook search results feed:
- * leverages News Feed blocked text rules, sponsored detection,
- * animated GIF pausing, and info box scrubbing.
- *
- * @module modules/feed-cleaners/search-cleaner
- */
-
-import { mainColumnAtt } from '@/constants/index.js';
 import {
   isSponsored,
   nf_isBlockedText,
   swatTheMosquitos,
   scrubInfoBoxes
 } from '@/modules/detection/index.js';
+import { stampContainerClean } from '@/modules/dirty-checker/index.js';
+import {
+  buildCleanerOptionsSignature,
+  isSettledPostUnchanged,
+  recordSettledPost
+} from './post-cache.js';
 
-/**
- * Mops up and purges unwanted content from the Facebook Search Feed.
- *
- * ## Strategy
- * The Facebook search results feed shares post container characteristics with the News Feed,
- * but renders within a flatter hierarchy (`div[role="feed"] > div > div`).
- * This cleaner applies News Feed blocked text rules and sponsored ad detection to query results,
- * grouping consecutive hidden search items via `VARS.echoCount`.
- *
- * @param {Object} context - Standard runtime context
- * @param {Object} context.VARS - Application state
- * @param {Object} context.KeyWords - Localized keywords
- * @param {Object} context.postObscurer - Obscurer utilities (nf_hidePost, hideBlock, etc.)
- * @param {Function} [context.isTheHouseDirty] - Dirty check function
- * @param {Function} [context.sf_isTheHouseDirty] - Search feed dirty check function
- * @param {Object} context.masterKeyWords - Keyword master dictionary
- * @param {Document} [context.doc=document] - DOM document
- * @param {Window} [context.windowObj=window] - Browser window
- * @param {Document} [overrideDoc] - Optional document override
- */
+const SEARCH_POSTS_QUERY = 'div[role="feed"] > div > div';
+const scannedSearchPostsCache = new WeakMap();
+
 export function mopUpTheSearchFeed({
   VARS,
   KeyWords,
@@ -61,11 +38,17 @@ export function mopUpTheSearchFeed({
   } = postObscurer || {};
 
   if (VARS.Options?.NF_BLOCKED_ENABLED) {
-    const query = 'div[role="feed"] > div > div';
-    const posts = actualDoc ? Array.from(actualDoc.querySelectorAll(query)) : [];
+    const posts = actualDoc ? actualDoc.querySelectorAll(SEARCH_POSTS_QUERY) : [];
+    const optionsSig = posts.length > 0 ? buildCleanerOptionsSignature(VARS) : '';
 
-    for (const post of posts) {
-      if (post.innerHTML.length === 0) {
+    for (let i = 0; i < posts.length; i++) {
+      const post = posts[i];
+      if (post.firstChild === null) {
+        continue;
+      }
+
+      if (isSettledPostUnchanged(scannedSearchPostsCache, post, optionsSig)) {
+        VARS.echoCount = 0;
         continue;
       }
 
@@ -97,12 +80,11 @@ export function mopUpTheSearchFeed({
         if (VARS.hideAnInfoBox) {
           scrubInfoBoxes(post, VARS, KeyWords, masterKeyWords, hideBlock);
         }
+        recordSettledPost(scannedSearchPostsCache, post, optionsSig);
       }
     }
   }
 
-  if (mainColumn.setAttribute) {
-    mainColumn.setAttribute(mainColumnAtt, (mainColumn.innerHTML?.length ?? 0).toString());
-  }
+  stampContainerClean(mainColumn);
   VARS.noChangeCounter = 0;
 }
