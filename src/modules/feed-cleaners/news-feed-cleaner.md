@@ -13,7 +13,7 @@
 ```js
 import { mopUpTheNewsFeed } from '@/modules/feed-cleaners/news-feed-cleaner.js';
 
-mopUpTheNewsFeed({ VARS, KeyWords, postObscurer, isTheHouseDirty, masterKeyWords, doc, windowObj });
+mopUpTheNewsFeed({ VARS, KeyWords, postObscurer, isTheHouseDirty, doc, windowObj });
 ```
 
 ---
@@ -24,7 +24,7 @@ mopUpTheNewsFeed({ VARS, KeyWords, postObscurer, isTheHouseDirty, masterKeyWords
 *Extends the Key Behavior above with exact symbols, invariants, and cross-module dependencies.*
 
 ### Exports & Constants
-- `mopUpTheNewsFeed({ VARS, KeyWords, postObscurer, isTheHouseDirty, masterKeyWords, doc, windowObj }) -> void`
+- `mopUpTheNewsFeed({ VARS, KeyWords, postObscurer, isTheHouseDirty, doc, windowObj }) -> void`
 
 ### State & Invariants
 - `scannedPostsCache`: module-scoped `WeakMap` storing settled surviving post signatures.

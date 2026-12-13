@@ -7,7 +7,6 @@ import {
   resetPostBlocksCache,
   nf_hasAnimatedGifContent,
   swatTheMosquitos,
-  scrubInfoBoxes,
   nf_hideNumberOfShares,
   gf_cleanTheConsoleTable,
   gf_setPostLinkToOpenInNewTab
@@ -26,13 +25,11 @@ function processGroupPost(post, ctx) {
   const {
     VARS,
     KeyWords,
-    masterKeyWords,
     log,
     doc,
     windowObj,
     nf_isPostAlreadyHidden,
     gf_hidePost,
-    hideBlock,
     optionsSig,
     maxLoop,
     isMultiGroupStream
@@ -94,10 +91,6 @@ function processGroupPost(post, ctx) {
       swatTheMosquitos(post, windowObj);
       postMutated = true;
     }
-    if (VARS.hideAnInfoBox) {
-      scrubInfoBoxes(post, VARS, KeyWords, masterKeyWords, hideBlock);
-      postMutated = true;
-    }
     if (VARS.Options?.GF_SHARES) {
       nf_hideNumberOfShares(post, VARS);
       postMutated = true;
@@ -112,7 +105,6 @@ export function mopUpTheGroupsFeed({
   postObscurer = {},
   isTheHouseDirty,
   gf_isTheHouseDirty,
-  masterKeyWords,
   log = '',
   doc = typeof document !== 'undefined' ? document : null,
   windowObj = typeof window !== 'undefined' ? window : null
@@ -126,8 +118,7 @@ export function mopUpTheGroupsFeed({
   const {
     nf_isPostAlreadyHidden,
     gf_hidePost,
-    hideFeature,
-    hideBlock
+    hideFeature
   } = postObscurer;
 
   if (mainColumn) {
@@ -150,13 +141,11 @@ export function mopUpTheGroupsFeed({
       const ctx = {
         VARS,
         KeyWords,
-        masterKeyWords,
         log,
         doc,
         windowObj,
         nf_isPostAlreadyHidden,
         gf_hidePost,
-        hideBlock,
         optionsSig: buildCleanerOptionsSignature(VARS),
         maxLoop: VARS?.scanCountMaxLoop ?? 10,
         isMultiGroupStream

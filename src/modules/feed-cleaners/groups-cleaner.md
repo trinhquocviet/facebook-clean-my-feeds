@@ -13,7 +13,7 @@
 ```js
 import { mopUpTheGroupsFeed } from '@/modules/feed-cleaners/groups-cleaner.js';
 
-mopUpTheGroupsFeed({ VARS, KeyWords, postObscurer, gf_isTheHouseDirty, masterKeyWords, doc, windowObj });
+mopUpTheGroupsFeed({ VARS, KeyWords, postObscurer, gf_isTheHouseDirty, doc, windowObj });
 ```
 
 ---
@@ -24,7 +24,7 @@ mopUpTheGroupsFeed({ VARS, KeyWords, postObscurer, gf_isTheHouseDirty, masterKey
 *Extends the Key Behavior above with exact symbols, invariants, and cross-module dependencies.*
 
 ### Exports & Constants
-- `mopUpTheGroupsFeed({ VARS, KeyWords, postObscurer, isTheHouseDirty, gf_isTheHouseDirty, masterKeyWords, log, doc, windowObj }) -> void`
+- `mopUpTheGroupsFeed({ VARS, KeyWords, postObscurer, isTheHouseDirty, gf_isTheHouseDirty, log, doc, windowObj }) -> void`
 
 ### State & Invariants
 - `scannedGroupsPostsCache`: `WeakMap` storing settled surviving group post signatures.

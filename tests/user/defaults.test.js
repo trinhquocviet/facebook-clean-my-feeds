@@ -29,10 +29,9 @@ describe('modules/user/defaults', () => {
 
   describe('applyDefaultOptions', () => {
     it('populates missing defaults and flags changed as true for empty options', () => {
-      const { options, changed, hideAnInfoBox } = applyDefaultOptions({}, masterKeyWords.defaults);
+      const { options, changed } = applyDefaultOptions({}, masterKeyWords.defaults);
 
       expect(changed).toBe(true);
-      expect(hideAnInfoBox).toBe(false);
 
       // Sponsored flags
       expect(options.NF_SPONSORED).toBe(true);
@@ -103,17 +102,28 @@ describe('modules/user/defaults', () => {
       expect(rerun.changed).toBe(false);
     });
 
-    it('detects when OTHER_INFO_* flags are enabled and sets hideAnInfoBox to true', () => {
-      const { hideAnInfoBox: disabled } = applyDefaultOptions({
-        OTHER_INFO_BOX_CORONAVIRUS: false,
-        OTHER_INFO_BOX_CLIMATE_SCIENCE: false,
-      }, masterKeyWords.defaults);
-      expect(disabled).toBe(false);
-
-      const { hideAnInfoBox: enabled } = applyDefaultOptions({
+    it('prunes retired OTHER_INFO_BOX_* options from stored settings', () => {
+      const base = applyDefaultOptions({}, masterKeyWords.defaults).options;
+      const withInfoBoxes = {
+        ...base,
         OTHER_INFO_BOX_CORONAVIRUS: true,
-      }, masterKeyWords.defaults);
-      expect(enabled).toBe(true);
+        OTHER_INFO_BOX_CLIMATE_SCIENCE: false,
+        OTHER_INFO_BOX_SUBSCRIBE: true,
+      };
+
+      const { options, changed } = applyDefaultOptions(withInfoBoxes, masterKeyWords.defaults);
+
+      expect(changed).toBe(true);
+      expect(options.OTHER_INFO_BOX_CORONAVIRUS).toBeUndefined();
+      expect(options.OTHER_INFO_BOX_CLIMATE_SCIENCE).toBeUndefined();
+      expect(options.OTHER_INFO_BOX_SUBSCRIBE).toBeUndefined();
+      expect(applyDefaultOptions(options, masterKeyWords.defaults).changed).toBe(false);
+    });
+
+    it('returns only options and changed, with no info-box rollup flag', () => {
+      const result = applyDefaultOptions({}, masterKeyWords.defaults);
+      expect(Object.keys(result).sort()).toEqual(['changed', 'options']);
+      expect(Object.keys(result.options).some((key) => key.startsWith('OTHER_INFO'))).toBe(false);
     });
   });
 });

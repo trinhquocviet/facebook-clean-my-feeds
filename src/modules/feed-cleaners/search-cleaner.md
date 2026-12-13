@@ -11,7 +11,7 @@
 ```js
 import { mopUpTheSearchFeed } from '@/modules/feed-cleaners/search-cleaner.js';
 
-mopUpTheSearchFeed({ VARS, KeyWords, postObscurer, sf_isTheHouseDirty, masterKeyWords, doc, windowObj });
+mopUpTheSearchFeed({ VARS, KeyWords, postObscurer, sf_isTheHouseDirty, doc, windowObj });
 ```
 
 ---
@@ -22,7 +22,7 @@ mopUpTheSearchFeed({ VARS, KeyWords, postObscurer, sf_isTheHouseDirty, masterKey
 *Extends the Key Behavior above with exact symbols, invariants, and cross-module dependencies.*
 
 ### Exports & Constants
-- `mopUpTheSearchFeed({ VARS, KeyWords, postObscurer, isTheHouseDirty, sf_isTheHouseDirty, masterKeyWords, doc, windowObj }, overrideDoc) -> void`
+- `mopUpTheSearchFeed({ VARS, KeyWords, postObscurer, isTheHouseDirty, sf_isTheHouseDirty, doc, windowObj }, overrideDoc) -> void`
 
 ### State & Invariants
 - `scannedSearchPostsCache`: `WeakMap` storing surviving search result post signatures.

@@ -176,7 +176,6 @@ import { createScheduler } from './modules/lifecycle/index.js';
   const cleaners = createFeedCleaners({
     VARS,
     getKeyWords: () => KeyWords,
-    masterKeyWords,
     postObscurer,
     dirtyChecker,
     log,

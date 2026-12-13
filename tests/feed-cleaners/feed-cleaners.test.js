@@ -34,7 +34,6 @@ describe('modules/feed-cleaners', () => {
       },
       hideWithNoCaptionAtt: 'data-hidden',
       showAtt: 'data-show',
-      hideAnInfoBox: false,
       echoCount: 0,
       noChangeCounter: 0,
       gfType: 'groups',
@@ -100,8 +99,7 @@ describe('modules/feed-cleaners', () => {
             hiddenPost = p;
             hiddenReason = r;
           },
-          hideFeature: () => {},
-          hideBlock: () => {}
+          hideFeature: () => {}
         },
         doc: dom.document
       });
@@ -138,8 +136,7 @@ describe('modules/feed-cleaners', () => {
             return false;
           },
           nf_hidePost: () => {},
-          hideFeature: () => {},
-          hideBlock: () => {}
+          hideFeature: () => {}
         },
         doc: dom.document
       });
@@ -280,8 +277,7 @@ describe('modules/feed-cleaners', () => {
         sf_isTheHouseDirty: () => mainCol,
         postObscurer: {
           nf_isPostAlreadyHidden: () => false,
-          nf_hidePost: (el, reason) => hidden.push({ el, reason }),
-          hideBlock: () => {}
+          nf_hidePost: (el, reason) => hidden.push({ el, reason })
         },
         doc: dom.document
       });
@@ -312,7 +308,6 @@ describe('modules/feed-cleaners', () => {
       const cleaners = createFeedCleaners({
         VARS,
         getKeyWords: () => KeyWords,
-        masterKeyWords: {},
         postObscurer: {
           nf_isPostAlreadyHidden: () => false,
           vf_hidePost: () => {},
@@ -336,7 +331,6 @@ describe('modules/feed-cleaners', () => {
       const cleaners = createFeedCleaners({
         VARS,
         getKeyWords: () => KeyWords,
-        masterKeyWords: {},
         postObscurer: {
           nf_isPostAlreadyHidden: () => false,
           hideFeature: () => {},

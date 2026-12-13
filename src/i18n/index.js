@@ -1,6 +1,5 @@
 import { translations } from './locales/index.js';
 import { defaults } from './defaults.js';
-import { pathInfo } from './paths.js';
 import {
   getTranslation as getTranslationHelper,
   getSupportedLanguages as getSupportedLanguagesHelper,
@@ -10,7 +9,6 @@ import {
 
 export { translations } from './locales/index.js';
 export { defaults } from './defaults.js';
-export { pathInfo } from './paths.js';
 
 /**
  * Resolves translation object with English fallback.
@@ -43,7 +41,6 @@ export const buildReelsDictionary = () => buildReelsDictionaryHelper(translation
 export const masterKeyWords = {
   translations,
   defaults,
-  pathInfo,
 };
 
 export default masterKeyWords;

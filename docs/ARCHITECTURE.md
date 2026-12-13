@@ -43,7 +43,6 @@ src/
 ├── i18n/
 │   ├── defaults.js              # Baseline translations and fallback dictionary
 │   ├── helpers.js               # Language resolution and dictionary builders
-│   ├── paths.js                 # Language path resolvers
 │   ├── index.js                 # i18n module entry point
 │   └── locales/                 # 23 discrete locale files (en.js, vi.js, etc.)
 ├── state/

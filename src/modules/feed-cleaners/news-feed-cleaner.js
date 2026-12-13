@@ -17,7 +17,6 @@ import {
   nf_isBlockedText,
   resetPostBlocksCache,
   swatTheMosquitos,
-  scrubInfoBoxes,
   nf_hideNumberOfShares,
   nf_scrubTheTabbies,
   nf_scrubTheSurvey,
@@ -37,7 +36,6 @@ export function mopUpTheNewsFeed({
   KeyWords,
   postObscurer = {},
   isTheHouseDirty,
-  masterKeyWords,
   doc = typeof document !== 'undefined' ? document : null,
   windowObj = typeof window !== 'undefined' ? window : null
 }) {
@@ -49,8 +47,7 @@ export function mopUpTheNewsFeed({
   const {
     nf_isPostAlreadyHidden,
     nf_hidePost,
-    hideFeature,
-    hideBlock
+    hideFeature
   } = postObscurer;
 
   if (mainColumn) {
@@ -147,10 +144,6 @@ export function mopUpTheNewsFeed({
       } else {
         if (VARS.Options?.NF_ANIMATED_GIFS_PAUSE) {
           swatTheMosquitos(post, windowObj);
-          postMutated = true;
-        }
-        if (VARS.hideAnInfoBox) {
-          scrubInfoBoxes(post, VARS, KeyWords, masterKeyWords, hideBlock);
           postMutated = true;
         }
         if (VARS.Options?.NF_SHARES) {

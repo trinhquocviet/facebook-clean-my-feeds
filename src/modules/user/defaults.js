@@ -16,6 +16,9 @@ const STRING_DEFAULT_KEYS = [
 export const OBSOLETE_KEYS = Object.freeze([
   'CMF_DIALOG_OPTION',
   'GF_PAID_PARTNERSHIP',
+  'OTHER_INFO_BOX_CORONAVIRUS',
+  'OTHER_INFO_BOX_CLIMATE_SCIENCE',
+  'OTHER_INFO_BOX_SUBSCRIBE',
 ]);
 
 export function resolveLanguage(storedLang, docLang, translations = {}, fallback = 'en') {
@@ -88,15 +91,6 @@ function applyDebugDefault(options, defaults) {
   return false;
 }
 
-function computeHideInfoBox(options) {
-  for (const [key, val] of Object.entries(options)) {
-    if (key.startsWith('OTHER_INFO') && Boolean(val)) {
-      return true;
-    }
-  }
-  return false;
-}
-
 export function applyDefaultOptions(rawOptions = {}, defaults = {}) {
   const options = { ...rawOptions };
   let changed = false;
@@ -107,11 +101,8 @@ export function applyDefaultOptions(rawOptions = {}, defaults = {}) {
   changed = applyStringDefaults(options) || changed;
   changed = applyDebugDefault(options, defaults) || changed;
 
-  const hideAnInfoBox = computeHideInfoBox(options);
-
   return {
     options,
     changed,
-    hideAnInfoBox,
   };
 }

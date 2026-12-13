@@ -2,8 +2,7 @@ import {
   nf_hasAnimatedGifContent,
   pp_isBlockedText,
   resetPostBlocksCache,
-  swatTheMosquitos,
-  scrubInfoBoxes
+  swatTheMosquitos
 } from '@/modules/detection/index.js';
 import { stampContainerClean } from '@/modules/dirty-checker/index.js';
 import {
@@ -22,7 +21,6 @@ export function mopUpTheProfilePage({
   postObscurer,
   isTheHouseDirty,
   pp_isTheHouseDirty,
-  masterKeyWords,
   doc = typeof document !== 'undefined' ? document : null,
   windowObj = typeof window !== 'undefined' ? window : null
 }, overrideDoc) {
@@ -45,8 +43,7 @@ export function mopUpTheProfilePage({
 
   const {
     nf_isPostAlreadyHidden,
-    nf_hidePost,
-    hideBlock
+    nf_hidePost
   } = postObscurer || {};
 
   if (mainColumn) {
@@ -87,10 +84,6 @@ export function mopUpTheProfilePage({
       } else {
         if (VARS.Options?.PP_ANIMATED_GIFS_PAUSE) {
           swatTheMosquitos(post, windowObj);
-          postMutated = true;
-        }
-        if (VARS.hideAnInfoBox) {
-          scrubInfoBoxes(post, VARS, KeyWords, masterKeyWords, hideBlock);
           postMutated = true;
         }
         recordSettledPost(scannedProfilePostsCache, post, optionsSig, 0, postMutated ? null : settled.snapshot);
