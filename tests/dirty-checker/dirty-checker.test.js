@@ -1,7 +1,6 @@
-import { describe, it, expect, beforeEach } from 'bun:test';
+import { describe, it, expect, beforeEach, afterAll } from 'bun:test';
 import {
   isTheHouseDirty,
-  gf_isTheHouseDirty,
   mp_isTheHouseDirty,
   sf_isTheHouseDirty,
   vf_isTheHouseDirty,
@@ -9,60 +8,44 @@ import {
 } from '@/modules/dirty-checker/index.js';
 import { createInitialState } from '@/state/index.js';
 import { mainColumnAtt } from '@/constants/index.js';
+import { createSharedDom } from '../shared/happy-dom.js';
 
 describe('modules/dirty-checker', () => {
+  const dom = createSharedDom();
   let VARS;
-  let mockDoc;
 
   beforeEach(() => {
+    dom.reset();
     VARS = createInitialState();
+  });
+
+  afterAll(() => {
+    dom.cleanup();
   });
 
   describe('isTheHouseDirty', () => {
     it('detects unflagged mainColumn and sets first item in return array', () => {
-      const mainCol = {
-        hasAttribute: (attr) => attr !== mainColumnAtt,
-        getAttribute: () => null,
-        innerHTML: '<div>content</div>'
-      };
+      dom.setHTML('<div role="navigation"></div><div role="main"><div>content</div></div>');
+      const mainCol = dom.document.querySelector('div[role="main"]');
 
-      mockDoc = {
-        querySelector: (sel) => (sel.includes('div[role="main"]') ? mainCol : null)
-      };
-
-      const [resCol, resDlg] = isTheHouseDirty(VARS, mockDoc);
+      const [resCol, resDlg] = isTheHouseDirty(VARS, dom.document);
       expect(resCol).toBe(mainCol);
       expect(resDlg).toBe(null);
       expect(VARS.noChangeCounter).toBe(1);
     });
 
     it('detects size change when mainColumn innerHTML length differs significantly', () => {
-      const mainCol = {
-        hasAttribute: (attr) => attr === mainColumnAtt,
-        getAttribute: (attr) => (attr === mainColumnAtt ? '100' : null),
-        innerHTML: 'a'.repeat(200) // changed size
-      };
+      dom.setHTML(`<div role="navigation"></div><div role="main" ${mainColumnAtt}="100">${'a'.repeat(200)}</div>`);
+      const mainCol = dom.document.querySelector('div[role="main"]');
 
-      mockDoc = {
-        querySelector: (sel) => (sel.includes('div[role="main"]') ? mainCol : null)
-      };
-
-      const [resCol] = isTheHouseDirty(VARS, mockDoc);
+      const [resCol] = isTheHouseDirty(VARS, dom.document);
       expect(resCol).toBe(mainCol);
     });
 
     it('returns [null, null] when no change and elements are already tagged', () => {
-      const mainCol = {
-        hasAttribute: (attr) => attr === mainColumnAtt,
-        getAttribute: (attr) => (attr === mainColumnAtt ? '100' : null),
-        innerHTML: 'a'.repeat(100) // identical size
-      };
+      dom.setHTML(`<div role="navigation"></div><div role="main" ${mainColumnAtt}="100">${'a'.repeat(100)}</div>`);
 
-      mockDoc = {
-        querySelector: (sel) => (sel.includes('div[role="main"]') ? mainCol : null)
-      };
-
-      const [resCol, resDlg] = isTheHouseDirty(VARS, mockDoc);
+      const [resCol, resDlg] = isTheHouseDirty(VARS, dom.document);
       expect(resCol).toBe(null);
       expect(resDlg).toBe(null);
     });
@@ -70,52 +53,37 @@ describe('modules/dirty-checker', () => {
 
   describe('mp_isTheHouseDirty', () => {
     it('returns mainColumn when found and unflagged in marketplace feed', () => {
-      const mainCol = {
-        hasAttribute: (attr) => false,
-        getAttribute: () => null,
-        innerHTML: 'items'
-      };
+      dom.setHTML('<div role="navigation"></div><div role="main">items</div>');
+      const mainCol = dom.document.querySelector('div[role="main"]');
 
-      mockDoc = {
-        querySelector: (sel) => (sel.includes('div[role="main"]') ? mainCol : null)
-      };
-
-      const res = mp_isTheHouseDirty(VARS, mockDoc);
+      const res = mp_isTheHouseDirty(VARS, dom.document);
       expect(res).toBe(mainCol);
     });
   });
 
   describe('sf_isTheHouseDirty', () => {
     it('returns mainColumn for search feed when changed', () => {
-      const mainCol = {
-        hasAttribute: (attr) => attr !== mainColumnAtt,
-        getAttribute: () => null,
-        innerHTML: 'search results'
-      };
+      dom.setHTML('<div role="region"></div><div role="main">search results</div>');
+      const mainCol = dom.document.querySelector('div[role="main"]');
 
-      mockDoc = {
-        querySelector: (sel) => (sel.includes('div[role="main"]') ? mainCol : null)
-      };
-
-      const res = sf_isTheHouseDirty(VARS, mockDoc);
+      const res = sf_isTheHouseDirty(VARS, dom.document);
       expect(res).toBe(mainCol);
     });
   });
 
   describe('vf_isTheHouseDirty', () => {
     it('checks video feed mainColumn and dialog', () => {
-      const mainCol = {
-        hasAttribute: (attr) => false,
-        getAttribute: () => null,
-        innerHTML: 'videos'
-      };
+      dom.setHTML(`
+        <div role="navigation"></div>
+        <div role="main">
+          <div role="main">
+            <div><div><div><div><div id="vf-stream">videos</div></div></div></div></div>
+          </div>
+        </div>
+      `);
+      const mainCol = dom.document.getElementById('vf-stream');
 
-      mockDoc = {
-        querySelectorAll: () => [mainCol],
-        querySelector: () => null
-      };
-
-      const [resCol, resDlg] = vf_isTheHouseDirty(VARS, mockDoc);
+      const [resCol, resDlg] = vf_isTheHouseDirty(VARS, dom.document);
       expect(resCol).toBe(mainCol);
       expect(resDlg).toBe(null);
     });
@@ -123,17 +91,10 @@ describe('modules/dirty-checker', () => {
 
   describe('pp_isTheHouseDirty', () => {
     it('checks profile page feed mainColumn and dialog', () => {
-      const mainCol = {
-        hasAttribute: (attr) => false,
-        getAttribute: () => null,
-        innerHTML: 'profile posts'
-      };
+      dom.setHTML('<div role="main">profile posts</div>');
+      const mainCol = dom.document.querySelector('div[role="main"]');
 
-      mockDoc = {
-        querySelector: (sel) => (sel === 'div[role="main"]' ? mainCol : null)
-      };
-
-      const [resCol, resDlg] = pp_isTheHouseDirty(VARS, mockDoc);
+      const [resCol, resDlg] = pp_isTheHouseDirty(VARS, dom.document);
       expect(resCol).toBe(mainCol);
       expect(resDlg).toBe(null);
     });

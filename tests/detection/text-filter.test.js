@@ -1,16 +1,22 @@
-import { describe, it, expect, beforeEach } from 'bun:test';
+import { describe, it, expect, beforeEach, afterAll } from 'bun:test';
 import {
   isGloballyBlockedText,
-  nf_isBlockedText,
   mp_getBlockedPrices
 } from '@/modules/detection/text-filter.js';
 import { createInitialState } from '@/state/index.js';
+import { createSharedDom } from '../shared/happy-dom.js';
 
 describe('modules/detection/text-filter', () => {
+  const dom = createSharedDom();
   let VARS;
 
   beforeEach(() => {
+    dom.reset();
     VARS = createInitialState();
+  });
+
+  afterAll(() => {
+    dom.cleanup();
   });
 
   describe('isGloballyBlockedText', () => {
@@ -43,15 +49,8 @@ describe('modules/detection/text-filter', () => {
       VARS.Filters.MP_BLOCKED_TEXT = ['$0', 'free'];
       VARS.Filters.MP_BLOCKED_TEXT_LC = ['$0', 'free'];
 
-      const mockDoc = {
-        createTreeWalker: () => {
-          const items = [{ textContent: 'Free' }];
-          let idx = 0;
-          return { nextNode: () => (idx < items.length ? items[idx++] : null) };
-        }
-      };
-
-      const matched = mp_getBlockedPrices({}, VARS, mockDoc);
+      const root = dom.setHTML('<div class="price-box"><span>Free</span></div>');
+      const matched = mp_getBlockedPrices(root.querySelector('.price-box'), VARS, dom.document);
       expect(matched).toBe('free');
     });
   });

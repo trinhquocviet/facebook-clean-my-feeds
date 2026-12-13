@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'bun:test';
+import { describe, it, expect, beforeEach, afterAll } from 'bun:test';
 import {
   nf_isSuggested,
   nf_isPeopleYouMayKnow,
@@ -8,15 +8,17 @@ import {
   nf_isUnjoinedGroupPost
 } from '@/modules/detection/rules/news-feed.js';
 import {
-  gf_isSuggested,
   gf_isShortReelVideo
 } from '@/modules/detection/rules/groups.js';
 import {
   vf_isVideoLive,
   vf_isInstagram
 } from '@/modules/detection/rules/videos.js';
+import { createSharedDom } from '../shared/happy-dom.js';
 
 describe('modules/detection/rules', () => {
+  const dom = createSharedDom();
+
   const KeyWords = {
     NF_SUGGESTIONS: 'Suggested for you',
     NF_PEOPLE_YOU_MAY_KNOW: 'People you may know',
@@ -29,153 +31,147 @@ describe('modules/detection/rules', () => {
     VF_INSTAGRAM: 'Instagram'
   };
 
+  beforeEach(() => {
+    dom.reset();
+  });
+
+  afterAll(() => {
+    dom.cleanup();
+  });
+
+  function buildSuggestedPostHTML(text) {
+    return `
+      <div class="post">
+        <div aria-posinset="1">
+          <div><div><div><div><div>
+            <div></div>
+            <div>
+              <div><div>
+                <div></div>
+                <div>
+                  <div>
+                    <div></div>
+                    <div>
+                      <div>
+                        <div></div>
+                        <div><span><div><span>${text}</span></div></span></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div></div>
+            </div>
+          </div></div></div></div></div>
+        </div>
+      </div>
+    `;
+  }
+
   describe('news-feed rules', () => {
     it('nf_isPeopleYouMayKnow returns reason when PYMK link is present', () => {
-      const mockPost = {
-        querySelectorAll: (sel) => (sel.includes('/friends/') ? [{ href: '/friends/' }] : [])
-      };
-      expect(nf_isPeopleYouMayKnow(mockPost, KeyWords)).toBe(KeyWords.NF_PEOPLE_YOU_MAY_KNOW);
+      const root = dom.setHTML('<div class="post"><a href="/friends/" role="link">Friends</a></div>');
+      expect(nf_isPeopleYouMayKnow(root.querySelector('.post'), KeyWords)).toBe(KeyWords.NF_PEOPLE_YOU_MAY_KNOW);
     });
 
     it('nf_isPaidPartnership returns reason when link matches business help', () => {
-      const mockPost = {
-        querySelector: (sel) => (sel.includes('/business/help/') ? {} : null)
-      };
-      expect(nf_isPaidPartnership(mockPost, KeyWords)).toBe(KeyWords.NF_PAID_PARTNERSHIP);
+      const root = dom.setHTML(`
+        <div class="post">
+          <span dir="auto"><span id="pp"><a href="/business/help/123">Paid partnership</a></span></span>
+        </div>
+      `);
+      expect(nf_isPaidPartnership(root.querySelector('.post'), KeyWords)).toBe(KeyWords.NF_PAID_PARTNERSHIP);
     });
 
     it('nf_isShortReelVideo returns reason when exactly 1 reel link exists', () => {
-      const mockPost = {
-        querySelectorAll: (sel) => (sel.includes('/reel/') ? [{ href: '/reel/1' }] : [])
-      };
-      expect(nf_isShortReelVideo(mockPost, KeyWords)).toBe(KeyWords.NF_SHORT_REEL_VIDEO);
+      const root1 = dom.setHTML('<div class="post"><a href="/reel/1">Reel</a></div>');
+      expect(nf_isShortReelVideo(root1.querySelector('.post'), KeyWords)).toBe(KeyWords.NF_SHORT_REEL_VIDEO);
 
-      const multipleReelsPost = {
-        querySelectorAll: (sel) => (sel.includes('/reel/') ? [{ href: '/reel/1' }, { href: '/reel/2' }] : [])
-      };
-      expect(nf_isShortReelVideo(multipleReelsPost, KeyWords)).toBe('');
+      const root2 = dom.setHTML('<div class="post"><a href="/reel/1">R1</a><a href="/reel/2">R2</a></div>');
+      expect(nf_isShortReelVideo(root2.querySelector('.post'), KeyWords)).toBe('');
     });
 
     it('nf_postExceedsLikeCount detects counts exceeding maximum threshold', () => {
       const VARS = { Options: { NF_LIKES_MAXIMUM_COUNT: '500' } };
-      const mockPost = {
-        querySelectorAll: (sel) => (sel.includes('role="toolbar"') ? [{ textContent: '1.2K' }] : [])
-      };
-      expect(nf_postExceedsLikeCount(mockPost, KeyWords, VARS)).toBe(KeyWords.NF_LIKES_MAXIMUM);
+      const root = dom.setHTML(`
+        <div class="post">
+          <span role="toolbar"></span>
+          <div>
+            <div role="button">
+              <span class="x" aria-hidden="true"><span><span class="cnt">1.2K</span></span></span>
+            </div>
+          </div>
+        </div>
+      `);
+      expect(nf_postExceedsLikeCount(root.querySelector('.post'), KeyWords, VARS)).toBe(KeyWords.NF_LIKES_MAXIMUM);
     });
 
     it('nf_isUnjoinedGroupPost detects group link with join button in header', () => {
-      const mockButton = { tagName: 'BUTTON' };
-      const mockHeader = {
-        querySelector: (sel) => (sel.includes('[role="button"]') ? mockButton : null)
-      };
-      const mockGroupLink = {
-        closest: (sel) => (sel === 'h4' ? mockHeader : null)
-      };
-      const mockPost = {
-        querySelector: (sel) => (sel.includes('/groups/') ? mockGroupLink : null)
-      };
-
-      expect(nf_isUnjoinedGroupPost(mockPost)).toBe(true);
+      const root = dom.setHTML(`
+        <div class="post">
+          <h4>
+            <a href="/groups/12345/" role="link">Cool Group</a>
+            <span dir="auto"><div role="button">Join</div></span>
+          </h4>
+        </div>
+      `);
+      expect(nf_isUnjoinedGroupPost(root.querySelector('.post'))).toBe(true);
     });
 
     describe('nf_isSuggested', () => {
       it('returns reason when suggestion query matches text not starting with number', () => {
-        const mockSpan = {
-          children: [],
-          childElementCount: 0,
-          textContent: 'Suggested for you'
-        };
-        const mockPost = {
-          querySelector: () => null,
-          querySelectorAll: (sel) => {
-            if (sel.includes('div[aria-posinset]')) {
-              return [mockSpan];
-            }
-            return [];
-          }
-        };
-        expect(nf_isSuggested(mockPost, KeyWords, {})).toBe(KeyWords.NF_SUGGESTIONS);
+        const root = dom.setHTML(buildSuggestedPostHTML('Suggested for you'));
+        expect(nf_isSuggested(root.querySelector('.post'), KeyWords, {})).toBe(KeyWords.NF_SUGGESTIONS);
       });
 
       it('returns empty string when suggestion query text starts with number (comment count)', () => {
-        const mockSpan = {
-          children: [],
-          childElementCount: 0,
-          textContent: '5 people commented on this'
-        };
-        const mockPost = {
-          querySelector: () => null,
-          querySelectorAll: (sel) => {
-            if (sel.includes('div[aria-posinset]')) {
-              return [mockSpan];
-            }
-            return [];
-          }
-        };
-        expect(nf_isSuggested(mockPost, KeyWords, {})).toBe('');
+        const root = dom.setHTML(buildSuggestedPostHTML('5 people commented on this'));
+        expect(nf_isSuggested(root.querySelector('.post'), KeyWords, {})).toBe('');
       });
 
       it('returns reason when nf_isGroupsYouMightLike matches', () => {
-        const mockPost = {
-          querySelector: () => null,
-          querySelectorAll: (sel) => {
-            if (sel.includes('/groups/discover')) {
-              return [{ href: '/groups/discover' }];
-            }
-            return [];
-          }
-        };
-        expect(nf_isSuggested(mockPost, KeyWords, {})).toBe(KeyWords.NF_SUGGESTIONS);
+        const root = dom.setHTML('<div class="post"><a href="/groups/discover">Discover</a></div>');
+        expect(nf_isSuggested(root.querySelector('.post'), KeyWords, {})).toBe(KeyWords.NF_SUGGESTIONS);
       });
 
       it('returns reason when isAdTrackingUrl detects ad parameter', () => {
         const VARS = { isNF: true };
         const longLink = 'https://www.facebook.com/ad/?__cft__[0]=' + 'z'.repeat(320);
-        const mockPost = {
-          querySelector: () => null,
-          querySelectorAll: (sel) => {
-            if (sel.includes('__cft__[0]=')) {
-              return [{ href: longLink }];
-            }
-            return [];
-          }
-        };
-        expect(nf_isSuggested(mockPost, KeyWords, VARS)).toBe(KeyWords.NF_SUGGESTIONS);
+        const root = dom.setHTML(`<div class="post"><a href="${longLink}">Ad</a></div>`);
+        expect(nf_isSuggested(root.querySelector('.post'), KeyWords, VARS)).toBe(KeyWords.NF_SUGGESTIONS);
       });
 
       it('returns empty string for a clean post', () => {
-        const mockPost = {
-          querySelector: () => null,
-          querySelectorAll: () => []
-        };
-        expect(nf_isSuggested(mockPost, KeyWords, {})).toBe('');
+        const root = dom.setHTML('<div class="post"><p>Normal friend post</p></div>');
+        expect(nf_isSuggested(root.querySelector('.post'), KeyWords, {})).toBe('');
       });
     });
   });
 
   describe('groups rules', () => {
     it('gf_isShortReelVideo detects single reel link', () => {
-      const mockPost = {
-        querySelectorAll: () => [{ href: '/reel/123' }]
-      };
-      expect(gf_isShortReelVideo(mockPost, KeyWords)).toBe(KeyWords.GF_SHORT_REEL_VIDEO);
+      const root = dom.setHTML('<div class="post"><a href="/reel/123">Reel</a></div>');
+      expect(gf_isShortReelVideo(root.querySelector('.post'), KeyWords)).toBe(KeyWords.GF_SHORT_REEL_VIDEO);
     });
   });
 
   describe('videos rules', () => {
     it('vf_isVideoLive detects live indicator', () => {
-      const mockPost = {
-        querySelectorAll: (sel) => (sel.includes('presentation') ? [{}] : [])
-      };
-      expect(vf_isVideoLive(mockPost, KeyWords)).toBe(KeyWords.VF_LIVE);
+      const root = dom.setHTML(`
+        <div class="post">
+          <div role="presentation"></div>
+          <div><div><span>LIVE</span></div></div>
+        </div>
+      `);
+      expect(vf_isVideoLive(root.querySelector('.post'), KeyWords)).toBe(KeyWords.VF_LIVE);
     });
 
     it('vf_isInstagram detects instagram svg icon', () => {
-      const mockPost = {
-        querySelectorAll: (sel) => (sel.includes('href="#"') ? [{}] : [])
-      };
-      expect(vf_isInstagram(mockPost, KeyWords)).toBe(KeyWords.VF_INSTAGRAM);
+      const root = dom.setHTML(`
+        <div class="post">
+          <div><div><div><div><div><a href="#"><div><svg></svg></div></a></div></div></div></div></div>
+        </div>
+      `);
+      expect(vf_isInstagram(root.querySelector('.post'), KeyWords)).toBe(KeyWords.VF_INSTAGRAM);
     });
   });
 });

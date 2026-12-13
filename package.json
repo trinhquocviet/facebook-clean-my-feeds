@@ -47,6 +47,7 @@
     "run-at": "document-start"
   },
   "devDependencies": {
+    "happy-dom": "^21.0.4",
     "terser": "^5.51.2"
   }
 }

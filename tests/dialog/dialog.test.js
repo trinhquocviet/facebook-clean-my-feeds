@@ -1,4 +1,4 @@
-import { describe, test, expect, beforeEach } from 'bun:test';
+import { describe, test, expect, beforeEach, afterEach, afterAll, spyOn } from 'bun:test';
 import {
   checkInputNumber,
   getLanguagesComponent,
@@ -13,6 +13,13 @@ import { createToggleButton, addLegendEvents } from '@/modules/dialog/toggle.js'
 import { updateDialog } from '@/modules/dialog/updateDialog.js';
 import { buildMoppingDialog, bindDialogKeys } from '@/modules/dialog/index.js';
 import { saveUserOptions, exportUserOptions, importUserOptions, resetUserOptions } from '@/modules/dialog/actions.js';
+import { createSharedDom, installGlobalDom } from '../shared/happy-dom.js';
+
+const dom = createSharedDom();
+
+afterAll(() => {
+  dom.cleanup();
+});
 
 describe('modules/dialog/components', () => {
   describe('checkInputNumber', () => {
@@ -34,61 +41,16 @@ describe('modules/dialog/components', () => {
     });
   });
 
-  describe('DOM builders with mock document', () => {
-    let mockElements;
+  describe('DOM builders', () => {
+    let restoreGlobals;
 
     beforeEach(() => {
-      mockElements = [];
-      globalThis.document = {
-        body: {
-          children: [],
-          appendChild(child) {
-            this.children.push(child);
-            return child;
-          }
-        },
-        createElement: (tag) => {
-          const el = {
-            tagName: tag.toUpperCase(),
-            children: [],
-            childNodes: [],
-            attributes: {},
-            classList: {
-              classes: new Set(),
-              add(c) { this.classes.add(c); },
-              remove(c) { this.classes.delete(c); },
-              toggle(c) {
-                if (this.classes.has(c)) this.classes.delete(c);
-                else this.classes.add(c);
-              }
-            },
-            setAttribute(k, v) { this.attributes[k] = v; },
-            getAttribute(k) { return this.attributes[k]; },
-            hasAttribute(k) { return k in this.attributes; },
-            removeAttribute(k) { delete this.attributes[k]; },
-            appendChild(child) {
-              this.children.push(child);
-              this.childNodes.push(child);
-              child.parentElement = this;
-              child.parentNode = this;
-              return child;
-            },
-            removeChild(child) {
-              const idx = this.children.indexOf(child);
-              if (idx !== -1) this.children.splice(idx, 1);
-              return child;
-            },
-            addEventListener: () => {},
-            querySelectorAll: () => []
-          };
-          mockElements.push(el);
-          return el;
-        },
-        createTextNode: (text) => ({ textContent: text, text }),
-        getElementById: () => null,
-        querySelector: () => null,
-        querySelectorAll: () => []
-      };
+      dom.reset();
+      restoreGlobals = installGlobalDom(dom);
+    });
+
+    afterEach(() => {
+      restoreGlobals?.();
     });
 
     test('createSingleCB builds label containing text span and checkbox', () => {
@@ -99,7 +61,7 @@ describe('modules/dialog/components', () => {
       const result = createSingleCB('NF_SPONSORED', mockCtx);
       expect(result.tagName).toBe('LABEL');
       expect(result.className).toContain('cmf-row');
-      expect(result.children.length).toBe(2); // span + checkbox
+      expect(result.children.length).toBe(2);
       const span = result.children[0];
       const cb = result.children[1];
       expect(span.textContent).toBe('Sponsored');
@@ -149,7 +111,7 @@ describe('modules/dialog/components', () => {
       const input = result.children[1];
       expect(lead.tagName).toBe('LABEL');
       expect(input.tagName).toBe('INPUT');
-      expect(input.type).toBe('text'); // INVARIANT §2.2
+      expect(input.type).toBe('text');
       expect(input.value).toBe('500');
     });
 
@@ -170,7 +132,7 @@ describe('modules/dialog/components', () => {
       const panel = createFilterPanel('NF', [{ name: 'NF_BLOCKED_TEXT' }], mockCtx);
       expect(panel.tagName).toBe('DIV');
       expect(panel.className).toBe('cmf-filter');
-      expect(panel.children.length).toBe(2); // head + textarea
+      expect(panel.children.length).toBe(2);
     });
 
     test('createFilterPanel builds labeled textareas with titles for Marketplace dual fields', () => {
@@ -195,7 +157,7 @@ describe('modules/dialog/components', () => {
         { name: 'MP_BLOCKED_TEXT_DESCRIPTION', labelKey: 'DLG_MP_DESCRIPTION', rows: 2 },
       ];
       const panel = createFilterPanel('MP', fields, mockCtx);
-      expect(panel.children.length).toBe(3); // head + field1 + field2
+      expect(panel.children.length).toBe(3);
 
       const priceField = panel.children[1];
       expect(priceField.className).toBe('cmf-field');
@@ -237,12 +199,23 @@ describe('modules/dialog/components', () => {
       expect(select.children.length).toBe(2);
       expect(select.children[0].value).toBe('en');
       expect(select.children[0].textContent).toBe('English');
-      expect(select.children[0].attributes.selected).toBeDefined();
+      expect(select.children[0].hasAttribute('selected')).toBe(true);
     });
   });
 });
 
 describe('modules/dialog/actions', () => {
+  let restoreGlobals;
+
+  beforeEach(() => {
+    dom.reset();
+    restoreGlobals = installGlobalDom(dom);
+  });
+
+  afterEach(() => {
+    restoreGlobals?.();
+  });
+
   test('exports action functions', () => {
     expect(typeof saveUserOptions).toBe('function');
     expect(typeof exportUserOptions).toBe('function');
@@ -251,29 +224,23 @@ describe('modules/dialog/actions', () => {
   });
 
   test('exportUserOptions creates download anchor and clicks it', () => {
-    let clicked = false;
-    let removed = false;
-    globalThis.window = {
-      URL: {
-        createObjectURL: (blob) => 'blob:mock-url'
-      }
-    };
-    globalThis.document = {
-      createElement: (tag) => ({
-        href: '',
-        download: '',
-        click: () => { clicked = true; },
-        remove: () => { removed = true; }
-      }),
-      querySelector: () => ({ textContent: '' })
-    };
+    const urlSpy = spyOn(dom.window.URL, 'createObjectURL').mockReturnValue('blob:mock-url');
+    const clickSpy = spyOn(dom.window.HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    const removeSpy = spyOn(dom.window.HTMLAnchorElement.prototype, 'remove').mockImplementation(() => {});
 
-    const mockCtx = {
-      VARS: { Options: { NF_SPONSORED: true } }
-    };
-    exportUserOptions(mockCtx);
-    expect(clicked).toBe(true);
-    expect(removed).toBe(true);
+    try {
+      const mockCtx = {
+        VARS: { Options: { NF_SPONSORED: true } }
+      };
+      exportUserOptions(mockCtx);
+      expect(urlSpy).toHaveBeenCalledTimes(1);
+      expect(clickSpy).toHaveBeenCalledTimes(1);
+      expect(removeSpy).toHaveBeenCalledTimes(1);
+    } finally {
+      urlSpy.mockRestore();
+      clickSpy.mockRestore();
+      removeSpy.mockRestore();
+    }
   });
 });
 
@@ -298,87 +265,64 @@ describe('modules/dialog/createDialog schema', () => {
 });
 
 describe('modules/dialog/toggle', () => {
+  let restoreGlobals;
+
+  beforeEach(() => {
+    dom.reset();
+    restoreGlobals = installGlobalDom(dom);
+  });
+
+  afterEach(() => {
+    restoreGlobals?.();
+  });
+
   test('createToggleButton creates and appends toggle button to document.body', () => {
-    let clicked = false;
-    const bodyChildren = [];
-    const attrs = {};
-    globalThis.document = {
-      createElement: (tag) => ({
-        tagName: tag.toUpperCase(),
-        innerHTML: '',
-        id: '',
-        title: '',
-        className: '',
-        addEventListener: () => {},
-        setAttribute: (k, v) => { attrs[k] = v; },
-        getAttribute: (k) => attrs[k],
-      }),
-      body: {
-        appendChild: (el) => bodyChildren.push(el),
-      },
-    };
     const mockCtx = {
       VARS: {
         logoHTML: '<svg id="logo"></svg>',
         Options: { CMF_BTN_OPTION: '1' },
       },
       KeyWords: { DLG_TITLE: 'Clean my feeds' },
-      toggleDialog: () => {
-        clicked = true;
-      },
+      toggleDialog: () => {},
     };
     createToggleButton(mockCtx);
     expect(mockCtx.VARS.btnToggleEl).toBeDefined();
     expect(mockCtx.VARS.btnToggleEl.id).toBe('fbcmfToggle');
     expect(mockCtx.VARS.btnToggleEl.className).toBe('fb-cmf-toggle fb-cmf-icon');
     expect(mockCtx.VARS.btnToggleEl.title).toBe('Clean my feeds');
-    expect(attrs['data-cmf-pos']).toBe('top-right');
-    expect(bodyChildren).toContain(mockCtx.VARS.btnToggleEl);
+    expect(mockCtx.VARS.btnToggleEl.getAttribute('data-cmf-pos')).toBe('top-right');
+    expect(dom.document.body.contains(mockCtx.VARS.btnToggleEl)).toBe(true);
   });
 
   test('addLegendEvents wires section open states based on defaultOpenKey', () => {
-    const mockSection = {
-      tagName: 'DETAILS',
-      dataset: { cmfSection: 'NF' },
-      open: false,
-      querySelectorAll: () => [],
-    };
-    const mockRoot = {
-      querySelectorAll: (sel) => (sel.includes('.cmf-section') ? [mockSection] : []),
-      querySelector: () => null,
-    };
-    globalThis.document.getElementById = (id) => (id === 'fbcmf' ? mockRoot : null);
+    dom.setHTML('<div id="fbcmf"><details class="cmf-section" data-cmf-section="NF"></details></div>');
+    const section = dom.document.querySelector('.cmf-section');
     addLegendEvents({});
-    expect(mockSection.open).toBe(true);
+    expect(section.open).toBe(true);
   });
 });
 
 describe('modules/dialog/updateDialog', () => {
+  let restoreGlobals;
+
+  beforeEach(() => {
+    dom.reset();
+    restoreGlobals = installGlobalDom(dom);
+  });
+
+  afterEach(() => {
+    restoreGlobals?.();
+  });
+
   test('updateDialog synchronizes inputs with VARS.Options', () => {
-    const cb = {
-      tagName: 'INPUT',
-      type: 'checkbox',
-      name: 'NF_SPONSORED',
-      checked: false,
-      attributes: { cbtype: 'T' },
-    };
-    const ta = {
-      tagName: 'TEXTAREA',
-      name: 'NF_BLOCKED_TEXT',
-      value: '',
-    };
-    const content = {
-      querySelectorAll: (sel) => {
-        if (sel.includes('input[type="checkbox"]')) return [cb];
-        if (sel.includes('textarea')) return [ta];
-        return [];
-      },
-    };
-    const root = {
-      querySelector: (sel) => (sel === '.content' ? content : null),
-      querySelectorAll: () => [],
-    };
-    globalThis.document.getElementById = (id) => (id === 'fbcmf' ? root : null);
+    dom.setHTML(`
+      <div id="fbcmf">
+        <div class="content">
+          <input type="checkbox" name="NF_SPONSORED" cbtype="T" />
+          <textarea name="NF_BLOCKED_TEXT"></textarea>
+        </div>
+      </div>
+    `);
 
     const mockCtx = {
       VARS: {
@@ -391,7 +335,7 @@ describe('modules/dialog/updateDialog', () => {
     };
 
     updateDialog(mockCtx);
-    expect(cb.checked).toBe(true);
-    expect(ta.value).toBe('bad\nugly');
+    expect(dom.document.querySelector('input[name="NF_SPONSORED"]').checked).toBe(true);
+    expect(dom.document.querySelector('textarea[name="NF_BLOCKED_TEXT"]').value).toBe('bad\nugly');
   });
 });

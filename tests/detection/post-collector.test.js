@@ -1,39 +1,50 @@
-import { describe, it, expect } from 'bun:test';
+import { describe, it, expect, beforeEach, afterAll } from 'bun:test';
 import { nf_getCollectionOfPosts } from '@/modules/detection/post-collector.js';
+import { createSharedDom } from '../shared/happy-dom.js';
 
 describe('modules/detection/post-collector', () => {
-  it('returns posts when matching query selector ladder', () => {
-    const mockPosts = [{ id: 'post1' }, { id: 'post2' }];
-    const mockDoc = {
-      querySelector: () => null,
-      querySelectorAll: (sel) => {
-        if (sel.includes('[data-pagelet*="FeedUnit_"]')) {
-          return mockPosts;
-        }
-        return [];
-      }
-    };
+  const dom = createSharedDom();
 
-    const posts = nf_getCollectionOfPosts(mockDoc);
-    expect(posts.length).toBe(2);
-    expect(posts[0].id).toBe('post1');
+  beforeEach(() => {
+    dom.reset();
   });
 
-  it('detects customTag and queries with custom selector', () => {
-    let queriedWithCustomTag = false;
-    const mockDoc = {
-      querySelector: () => ({ tagName: 'ybrgmpsb-unlrhoua' }),
-      querySelectorAll: (sel) => {
-        if (sel.includes('ybrgmpsb-unlrhoua')) {
-          queriedWithCustomTag = true;
-          return [{ id: 'customPost' }];
-        }
-        return [];
-      }
-    };
+  afterAll(() => {
+    dom.cleanup();
+  });
 
-    const posts = nf_getCollectionOfPosts(mockDoc);
-    expect(queriedWithCustomTag).toBe(true);
+  it('returns posts when matching FeedUnit fallback selector ladder', () => {
+    dom.setHTML(`
+      <div role="feed">
+        <h3 dir="auto">News Feed</h3>
+        <div>
+          <div data-pagelet="FeedUnit_1"><div><div><div><div id="post1"></div></div></div></div></div>
+          <div data-pagelet="FeedUnit_2"><div><div><div><div id="post2"></div></div></div></div></div>
+        </div>
+      </div>
+    `);
+
+    const posts = nf_getCollectionOfPosts(dom.document);
+    expect(posts.length).toBe(2);
+    expect(posts[0].id).toBe('post1');
+    expect(posts[1].id).toBe('post2');
+  });
+
+  it('detects customTag and queries 10 levels deep with custom selector', () => {
+    dom.setHTML(`
+      <div>
+        <h3 dir="auto">News Feed</h3>
+        <div>
+          <div class="x1lliihq"></div>
+          <ybrgmpsb-unlrhoua>
+            <div><div><div><div><div><div><div><div><div><div id="customPost"></div></div></div></div></div></div></div></div></div></div>
+          </ybrgmpsb-unlrhoua>
+        </div>
+      </div>
+    `);
+
+    const posts = nf_getCollectionOfPosts(dom.document);
     expect(posts.length).toBe(1);
+    expect(posts[0].id).toBe('customPost');
   });
 });

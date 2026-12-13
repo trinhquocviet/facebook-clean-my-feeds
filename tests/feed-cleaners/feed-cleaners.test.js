@@ -1,23 +1,23 @@
-import { describe, it, expect, beforeEach } from 'bun:test';
+import { describe, it, expect, beforeEach, afterAll, spyOn } from 'bun:test';
 import {
   mopUpTheNewsFeed,
   mopUpTheGroupsFeed,
-  mopUpTheWatchVideosFeed,
-  mopUpTheMarketplaceFeed,
   mopUpTheSearchFeed,
-  mopUpTheReelFeed,
   mopUpTheProfilePage,
   mp_hideBox,
   mp_stopTrackingDirtIntoMyHouse,
-  mp_hideSponsoredItems
+  createFeedCleaners
 } from '@/modules/feed-cleaners/index.js';
-import { mainColumnAtt, postAtt, postAttMPSkip, rvAtt } from '@/constants/index.js';
+import { postAtt } from '@/constants/index.js';
+import { createSharedDom } from '../shared/happy-dom.js';
 
 describe('modules/feed-cleaners', () => {
+  const dom = createSharedDom();
   let VARS;
   let KeyWords;
 
   beforeEach(() => {
+    dom.reset();
     VARS = {
       Options: {
         NF_SPONSORED: true,
@@ -50,52 +50,49 @@ describe('modules/feed-cleaners', () => {
     };
   });
 
+  afterAll(() => {
+    dom.cleanup();
+  });
+
   describe('mopUpTheNewsFeed', () => {
     it('returns early when isTheHouseDirty returns [null, null]', () => {
-      let postsQueried = false;
-      mopUpTheNewsFeed({
-        VARS,
-        KeyWords,
-        postObscurer: {},
-        isTheHouseDirty: () => [null, null],
-        doc: {
-          querySelectorAll: () => {
-            postsQueried = true;
-            return [];
-          }
-        }
-      });
-      expect(postsQueried).toBe(false);
+      const qsaSpy = spyOn(dom.document, 'querySelectorAll');
+      try {
+        mopUpTheNewsFeed({
+          VARS,
+          KeyWords,
+          postObscurer: {},
+          isTheHouseDirty: () => [null, null],
+          doc: dom.document
+        });
+        expect(qsaSpy).not.toHaveBeenCalled();
+      } finally {
+        qsaSpy.mockRestore();
+      }
     });
 
     it('processes dirty news feed, runs classification and hides detected posts', () => {
-      const mockMainColumn = {
-        innerHTML: 'content',
-        setAttribute: () => {}
-      };
-      const mockPost = {
-        innerHTML: '<div>Post</div>',
-        querySelector: (sel) => {
-          if (sel && sel.includes('/friends/')) return { role: 'link' };
-          return null;
-        },
-        querySelectorAll: (sel) => {
-          if (sel && sel.includes('/friends/')) return [{ role: 'link' }];
-          return [];
-        }
-      };
+      dom.setHTML(`
+        <div role="main">
+          <div role="feed">
+            <h3 dir="auto">News Feed</h3>
+            <div>
+              <div data-pagelet="FeedUnit_1">
+                <div><div><div><div id="pymk-post"><a href="/friends/" role="link">Friends</a></div></div></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `);
+      const mainColumn = dom.document.querySelector('div[role="main"]');
+      const post = dom.document.getElementById('pymk-post');
       let hiddenPost = null;
       let hiddenReason = null;
-
-      const mockDoc = {
-        querySelectorAll: () => [mockPost],
-        querySelector: () => null
-      };
 
       mopUpTheNewsFeed({
         VARS: { ...VARS, Options: { ...VARS.Options, NF_PEOPLE_YOU_MAY_KNOW: true } },
         KeyWords: { ...KeyWords, NF_PEOPLE_YOU_MAY_KNOW: 'People You May Know' },
-        isTheHouseDirty: () => [mockMainColumn, null],
+        isTheHouseDirty: () => [mainColumn, null],
         postObscurer: {
           nf_isPostAlreadyHidden: () => false,
           nf_hidePost: (p, r) => {
@@ -105,10 +102,10 @@ describe('modules/feed-cleaners', () => {
           hideFeature: () => {},
           hideBlock: () => {}
         },
-        doc: mockDoc
+        doc: dom.document
       });
 
-      expect(hiddenPost).toBe(mockPost);
+      expect(hiddenPost).toBe(post);
       expect(hiddenReason).toBe('People You May Know');
     });
   });
@@ -130,45 +127,36 @@ describe('modules/feed-cleaners', () => {
 
   describe('mopUpTheMarketplaceFeed & helpers', () => {
     it('mp_hideBox stamps rejection attribute', () => {
-      const setAttrs = {};
-      const mockBox = {
-        setAttribute: (k, v) => {
-          setAttrs[k] = v;
-        }
-      };
-      mp_hideBox(mockBox, 'Blocked Text', VARS);
-      expect(setAttrs['data-hidden']).toBe('');
-      expect(setAttrs[postAtt]).toBe('Blocked Text');
+      const box = dom.document.createElement('div');
+      mp_hideBox(box, 'Blocked Text', VARS);
+      expect(box.getAttribute('data-hidden')).toBe('');
+      expect(box.getAttribute(postAtt)).toBe('Blocked Text');
     });
 
     it('mp_stopTrackingDirtIntoMyHouse strips ?ref from links', () => {
-      const mockLink = { href: 'https://facebook.com/item/123/?ref=product_shelf' };
-      const mockDoc = {
-        querySelectorAll: (sel) => (sel.includes('/?ref=') ? [mockLink] : [])
-      };
-      mp_stopTrackingDirtIntoMyHouse(mockDoc);
-      expect(mockLink.href).toBe('https://facebook.com/item/123');
+      dom.setHTML('<a id="mp-link" href="https://facebook.com/item/123/?ref=product_shelf">Item</a>');
+      const link = dom.document.getElementById('mp-link');
+      mp_stopTrackingDirtIntoMyHouse(dom.document);
+      expect(link.href).toBe('https://facebook.com/item/123');
     });
   });
 
   describe('mopUpTheSearchFeed', () => {
     it('returns early if search feed is not dirty', () => {
-      let queryCalled = false;
-      const mockDoc = {
-        querySelectorAll: () => {
-          queryCalled = true;
-          return [];
-        }
-      };
-      mopUpTheSearchFeed(
-        {
-          VARS,
-          KeyWords,
-          sf_isTheHouseDirty: () => null
-        },
-        mockDoc
-      );
-      expect(queryCalled).toBe(false);
+      const qsaSpy = spyOn(dom.document, 'querySelectorAll');
+      try {
+        mopUpTheSearchFeed(
+          {
+            VARS,
+            KeyWords,
+            sf_isTheHouseDirty: () => null
+          },
+          dom.document
+        );
+        expect(qsaSpy).not.toHaveBeenCalled();
+      } finally {
+        qsaSpy.mockRestore();
+      }
     });
   });
 
@@ -193,7 +181,6 @@ describe('modules/feed-cleaners', () => {
 
   describe('createFeedCleaners', () => {
     it('instantiates all cleaner methods and helpers bound to state', () => {
-      const { createFeedCleaners } = require('@/modules/feed-cleaners/index.js');
       const cleaners = createFeedCleaners({
         VARS,
         getKeyWords: () => KeyWords,
@@ -227,9 +214,7 @@ describe('modules/feed-cleaners', () => {
       expect(typeof cleaners.mp_stopTrackingDirtIntoMyHouse).toBe('function');
       expect(typeof cleaners.mp_hideSponsoredItems).toBe('function');
 
-      // Calling mopUpTheNewsFeed with null dirty check should safely execute without error
       expect(() => cleaners.mopUpTheNewsFeed()).not.toThrow();
     });
   });
 });
-
