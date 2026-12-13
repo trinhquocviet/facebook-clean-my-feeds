@@ -5,6 +5,8 @@ import {
   isSponsored_TrackingUrl,
   nf_isSponsored_Plain,
   nf_isSponsored_xlink,
+  nf_isSponsored_ShadowRoot1,
+  nf_isSponsored_ShadowRoot2,
   resetSponsoredXlinkCache
 } from '@/modules/detection/sponsored.js';
 import { createInitialState } from '@/state/index.js';
@@ -91,6 +93,26 @@ describe('modules/detection/sponsored', () => {
 
       expect(nf_isSponsored_xlink(post, emptyVars, dom.document)).toBe(false);
       expect(nf_isSponsored_xlink(post, VARS, dom.document)).toBe(true);
+    });
+  });
+
+  describe('nf_isSponsored_ShadowRoot1 & ShadowRoot2', () => {
+    it('detects colon-prefixed canvas aria-labelledby sponsored label via getElementById', () => {
+      dom.setHTML(`
+        <span id=":r1a:">Sponsored</span>
+        <div class="post"><a><span><span aria-labelledby=":r1a:"><canvas></canvas></span></span></a></div>
+      `);
+      const post = dom.document.querySelector('.post');
+      expect(nf_isSponsored_ShadowRoot1(post, VARS, dom.document)).toBe(true);
+    });
+
+    it('detects svg use href/xlink:href sponsored label without throwing on namespace selectors', () => {
+      dom.setHTML(`
+        <svg><text id="sr2_lbl">Sponsored</text></svg>
+        <div class="post"><a><span><span aria-labelledby="x"><svg><use href="#sr2_lbl"></use></svg></span></span></a></div>
+      `);
+      const post = dom.document.querySelector('.post');
+      expect(nf_isSponsored_ShadowRoot2(post, VARS, dom.document)).toBe(true);
     });
   });
 

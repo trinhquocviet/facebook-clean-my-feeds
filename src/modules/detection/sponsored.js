@@ -2,7 +2,8 @@ const PARAM_FIND = '__cft__[0]=';
 const ANY_CFT_LINK_QUERY = 'a[href*="__cft__[0]="]';
 const PLAIN_SPONSORED_QUERY = 'div[id] > span > a[role="link"] > span';
 const SHADOW_CANVAS_QUERY = 'a > span > span[aria-labelledby] > canvas';
-const SHADOW_SVG_USE_QUERY = 'a > span > span[aria-labelledby] svg > use[*|href]';
+const SHADOW_SVG_USE_QUERY =
+  'a > span > span[aria-labelledby] svg > use[href], a > span > span[aria-labelledby] svg > use[xlink\\:href]';
 
 const NF_GF_CFT_QUERIES = [
   'div[aria-posinset] span > a[href*="__cft__[0]="]:not([href^="/groups/"]):not([href*="section_header_type"])',
