@@ -126,5 +126,226 @@ describe('modules/lifecycle', () => {
       expect(intervalCleared).toBe(true);
       expect(timeoutCleared).toBe(true);
     });
+
+    it('cancels previous pending timeout to prevent overlapping chains', () => {
+      let nextId = 1;
+      const activeTimers = new Set();
+
+      const mockWindow = {
+        scrollY: 0,
+        setTimeout: () => {
+          const id = nextId++;
+          activeTimers.add(id);
+          return id;
+        },
+        clearTimeout: (id) => {
+          activeTimers.delete(id);
+        },
+        location: { href: 'https://www.facebook.com/' }
+      };
+
+      const VARS = {
+        isNF: true, isGF: false, isVF: false, isMF: false, isSF: false, isRF: false, isPP: false,
+        isAF: true, noChangeCounter: 0
+      };
+
+      const scheduler = createScheduler({
+        VARS,
+        setFeedSettings: () => {},
+        cleaners: { mopUpTheNewsFeed: () => {} },
+        windowObj: mockWindow
+      });
+
+      scheduler.processPage('url-changed');
+      scheduler.processPage('scrolling');
+      scheduler.processPage('scrolling');
+      scheduler.processPage('url-changed');
+
+      expect(activeTimers.size).toBe(1);
+      scheduler.stop();
+      expect(activeTimers.size).toBe(0);
+    });
+
+    it('reschedules remaining delay when timing tick fires early (no stall)', () => {
+      let cleanCalls = 0;
+      const scheduled = [];
+      let nextId = 1;
+
+      const mockWindow = {
+        scrollY: 0,
+        setTimeout: (fn, delay) => {
+          const id = nextId++;
+          scheduled.push({ id, fn, delay });
+          return id;
+        },
+        clearTimeout: () => {},
+        location: { href: 'https://www.facebook.com/' }
+      };
+
+      const VARS = {
+        isNF: true, isGF: false, isVF: false, isMF: false, isSF: false, isRF: false, isPP: false,
+        isAF: true, noChangeCounter: 0
+      };
+
+      const scheduler = createScheduler({
+        VARS,
+        setFeedSettings: () => {},
+        cleaners: { mopUpTheNewsFeed: () => { cleanCalls++; } },
+        windowObj: mockWindow
+      });
+
+      scheduler.processPage('url-changed');
+      expect(cleanCalls).toBe(1);
+      expect(scheduled.length).toBe(1);
+
+      // Simulate timer firing immediately (< 50ms sleepDuration)
+      scheduled[0].fn();
+      expect(cleanCalls).toBe(1);
+      expect(scheduled.length).toBe(2);
+      expect(scheduled[1].delay).toBeGreaterThanOrEqual(0);
+      expect(scheduled[1].delay).toBeLessThanOrEqual(50);
+    });
+
+    it('coalesces scroll bursts into one scheduled tick instead of cleaning synchronously', () => {
+      let cleanCalls = 0;
+      const listeners = {};
+      let pending = 0;
+
+      const mockWindow = {
+        scrollY: 0,
+        addEventListener: (event, handler) => { listeners[event] = handler; },
+        removeEventListener: () => {},
+        setInterval: () => 1,
+        clearInterval: () => {},
+        setTimeout: () => { pending++; return pending; },
+        clearTimeout: () => { pending--; },
+        location: { href: 'https://www.facebook.com/' }
+      };
+
+      const VARS = {
+        isNF: true, isGF: false, isVF: false, isMF: false, isSF: false, isRF: false, isPP: false,
+        isAF: true, noChangeCounter: 100, prevURL: 'https://www.facebook.com/'
+      };
+
+      const scheduler = createScheduler({
+        VARS,
+        setFeedSettings: () => {},
+        cleaners: { mopUpTheNewsFeed: () => { cleanCalls++; } },
+        windowObj: mockWindow
+      });
+
+      scheduler.start();
+      expect(cleanCalls).toBe(1);
+
+      for (let y = 30; y <= 300; y += 30) {
+        mockWindow.scrollY = y;
+        listeners.scroll();
+      }
+
+      expect(cleanCalls).toBe(1);
+      expect(pending).toBe(1);
+      expect(VARS.noChangeCounter).toBe(0);
+    });
+
+    it('removes listeners on stop() and ignores duplicate start()', () => {
+      const added = [];
+      const removed = [];
+
+      const mockWindow = {
+        scrollY: 0,
+        addEventListener: (event) => { added.push(event); },
+        removeEventListener: (event) => { removed.push(event); },
+        setInterval: () => 1,
+        clearInterval: () => {},
+        setTimeout: () => 2,
+        clearTimeout: () => {},
+        location: { href: 'https://www.facebook.com/' }
+      };
+
+      const VARS = {
+        isNF: true, isGF: false, isVF: false, isMF: false, isSF: false, isRF: false, isPP: false,
+        isAF: true, noChangeCounter: 0, prevURL: 'https://www.facebook.com/'
+      };
+
+      const scheduler = createScheduler({
+        VARS,
+        setFeedSettings: () => {},
+        cleaners: { mopUpTheNewsFeed: () => {} },
+        windowObj: mockWindow
+      });
+
+      scheduler.start();
+      scheduler.start();
+      expect(added).toEqual(['scroll', 'popstate']);
+
+      scheduler.stop();
+      expect(removed).toEqual(['scroll', 'popstate']);
+    });
+
+    it('falls back to idle sleep on non-feed pages', () => {
+      const delays = [];
+      const mockWindow = {
+        scrollY: 0,
+        setTimeout: (fn, delay) => { delays.push(delay); return delays.length; },
+        clearTimeout: () => {},
+        location: { href: 'https://www.facebook.com/settings' }
+      };
+
+      const VARS = {
+        isNF: false, isGF: false, isVF: false, isMF: false, isSF: false, isRF: false, isPP: false,
+        isAF: false, noChangeCounter: 0
+      };
+
+      const scheduler = createScheduler({
+        VARS,
+        setFeedSettings: () => {},
+        cleaners: {},
+        windowObj: mockWindow
+      });
+
+      scheduler.processPage('url-changed');
+      expect(delays[delays.length - 1]).toBe(1000);
+    });
+
+    it('survives uncaught cleaner exceptions and continues scheduling', () => {
+      let scheduledCount = 0;
+      const origError = console.error;
+      const errors = [];
+      console.error = (...args) => { errors.push(args); };
+
+      try {
+        const mockWindow = {
+          scrollY: 0,
+          setTimeout: () => {
+            scheduledCount++;
+            return scheduledCount;
+          },
+          clearTimeout: () => {},
+          location: { href: 'https://www.facebook.com/' }
+        };
+
+        const VARS = {
+          isNF: true, isGF: false, isVF: false, isMF: false, isSF: false, isRF: false, isPP: false,
+          isAF: true, noChangeCounter: 0
+        };
+
+        const scheduler = createScheduler({
+          VARS,
+          setFeedSettings: () => {},
+          cleaners: {
+            mopUpTheNewsFeed: () => {
+              throw new Error('DOM structure changed');
+            }
+          },
+          windowObj: mockWindow
+        });
+
+        expect(() => scheduler.processPage('url-changed')).not.toThrow();
+        expect(scheduledCount).toBe(1);
+        expect(errors.length).toBe(1);
+      } finally {
+        console.error = origError;
+      }
+    });
   });
 });
