@@ -43,96 +43,81 @@ export function isGloballyBlockedText(postTexts, VARS) {
   return findFirstMatch(postTexts, VARS.Filters.GLOBAL_BLOCKED_TEXT_LC);
 }
 
-export function nf_getBlocksQuery(post) {
-  return getBlocksQuery(post);
-}
+export const nf_getBlocksQuery = getBlocksQuery;
+export const gf_getBlocksQuery = getBlocksQuery;
 
-export function gf_getBlocksQuery(post) {
-  return getBlocksQuery(post);
+function matchFeedBlockedText(post, getBlocksOrSelector, maxBlocks, feedEnabled, feedIsRe, feedTerms, VARS, doc) {
+  const hasFeedFilter = hasActiveFilter(feedEnabled, feedTerms);
+  const hasGlobalFilter = hasActiveFilter(VARS?.Options?.GLOBAL_BLOCKED_ENABLED, VARS?.Filters?.GLOBAL_BLOCKED_TEXT_LC);
+  if (!hasFeedFilter && !hasGlobalFilter) {
+    return '';
+  }
+
+  const blocksOrSelector = typeof getBlocksOrSelector === 'function' ? getBlocksOrSelector(post) : getBlocksOrSelector;
+  const postTexts = extractTextContent(post, blocksOrSelector, maxBlocks, doc).join(' ').toLowerCase();
+
+  if (hasFeedFilter) {
+    const blockedText = feedIsRe
+      ? findFirstMatchRegExp(postTexts, feedTerms)
+      : findFirstMatch(postTexts, feedTerms);
+    if (blockedText.length > 0) {
+      return blockedText;
+    }
+  }
+
+  return hasGlobalFilter ? isGloballyBlockedText(postTexts, VARS) : '';
 }
 
 export function nf_isBlockedText(post, VARS, doc = document) {
-  const hasFeedFilter = hasActiveFilter(VARS?.Options?.NF_BLOCKED_ENABLED, VARS?.Filters?.NF_BLOCKED_TEXT_LC);
-  const hasGlobalFilter = hasActiveFilter(VARS?.Options?.GLOBAL_BLOCKED_ENABLED, VARS?.Filters?.GLOBAL_BLOCKED_TEXT_LC);
-  if (!hasFeedFilter && !hasGlobalFilter) {
-    return '';
-  }
-
-  const postTexts = extractTextContent(post, getPostBlocks(post), 3, doc).join(' ').toLowerCase();
-
-  if (hasFeedFilter) {
-    const blockedText = VARS.Options.NF_BLOCKED_RE
-      ? findFirstMatchRegExp(postTexts, VARS.Filters.NF_BLOCKED_TEXT_LC)
-      : findFirstMatch(postTexts, VARS.Filters.NF_BLOCKED_TEXT_LC);
-    if (blockedText.length > 0) {
-      return blockedText;
-    }
-  }
-
-  return hasGlobalFilter ? isGloballyBlockedText(postTexts, VARS) : '';
+  return matchFeedBlockedText(
+    post,
+    getPostBlocks,
+    3,
+    VARS?.Options?.NF_BLOCKED_ENABLED,
+    VARS?.Options?.NF_BLOCKED_RE,
+    VARS?.Filters?.NF_BLOCKED_TEXT_LC,
+    VARS,
+    doc
+  );
 }
 
 export function gf_isBlockedText(post, VARS, doc = document) {
-  const hasFeedFilter = hasActiveFilter(VARS?.Options?.GF_BLOCKED_ENABLED, VARS?.Filters?.GF_BLOCKED_TEXT_LC);
-  const hasGlobalFilter = hasActiveFilter(VARS?.Options?.GLOBAL_BLOCKED_ENABLED, VARS?.Filters?.GLOBAL_BLOCKED_TEXT_LC);
-  if (!hasFeedFilter && !hasGlobalFilter) {
-    return '';
-  }
-
-  const postTexts = extractTextContent(post, getPostBlocks(post), 3, doc).join(' ').toLowerCase();
-
-  if (hasFeedFilter) {
-    const blockedText = VARS.Options.GF_BLOCKED_RE
-      ? findFirstMatchRegExp(postTexts, VARS.Filters.GF_BLOCKED_TEXT_LC)
-      : findFirstMatch(postTexts, VARS.Filters.GF_BLOCKED_TEXT_LC);
-    if (blockedText.length > 0) {
-      return blockedText;
-    }
-  }
-
-  return hasGlobalFilter ? isGloballyBlockedText(postTexts, VARS) : '';
+  return matchFeedBlockedText(
+    post,
+    getPostBlocks,
+    3,
+    VARS?.Options?.GF_BLOCKED_ENABLED,
+    VARS?.Options?.GF_BLOCKED_RE,
+    VARS?.Filters?.GF_BLOCKED_TEXT_LC,
+    VARS,
+    doc
+  );
 }
 
 export function vf_isBlockedText(post, queryBlocks, VARS, doc = document) {
-  const hasFeedFilter = hasActiveFilter(VARS?.Options?.VF_BLOCKED_ENABLED, VARS?.Filters?.VF_BLOCKED_TEXT_LC);
-  const hasGlobalFilter = hasActiveFilter(VARS?.Options?.GLOBAL_BLOCKED_ENABLED, VARS?.Filters?.GLOBAL_BLOCKED_TEXT_LC);
-  if (!hasFeedFilter && !hasGlobalFilter) {
-    return '';
-  }
-
-  const postTexts = extractTextContent(post, queryBlocks, 1, doc).join(' ').toLowerCase();
-
-  if (hasFeedFilter) {
-    const blockedText = VARS.Options.VF_BLOCKED_RE
-      ? findFirstMatchRegExp(postTexts, VARS.Filters.VF_BLOCKED_TEXT_LC)
-      : findFirstMatch(postTexts, VARS.Filters.VF_BLOCKED_TEXT_LC);
-    if (blockedText.length > 0) {
-      return blockedText;
-    }
-  }
-
-  return hasGlobalFilter ? isGloballyBlockedText(postTexts, VARS) : '';
+  return matchFeedBlockedText(
+    post,
+    queryBlocks,
+    1,
+    VARS?.Options?.VF_BLOCKED_ENABLED,
+    VARS?.Options?.VF_BLOCKED_RE,
+    VARS?.Filters?.VF_BLOCKED_TEXT_LC,
+    VARS,
+    doc
+  );
 }
 
 export function pp_isBlockedText(post, VARS, doc = document) {
-  const hasFeedFilter = hasActiveFilter(VARS?.Options?.PP_BLOCKED_ENABLED, VARS?.Filters?.PP_BLOCKED_TEXT_LC);
-  const hasGlobalFilter = hasActiveFilter(VARS?.Options?.GLOBAL_BLOCKED_ENABLED, VARS?.Filters?.GLOBAL_BLOCKED_TEXT_LC);
-  if (!hasFeedFilter && !hasGlobalFilter) {
-    return '';
-  }
-
-  const postTexts = extractTextContent(post, getPostBlocks(post), 3, doc).join(' ').toLowerCase();
-
-  if (hasFeedFilter) {
-    const blockedText = VARS.Options.PP_BLOCKED_RE
-      ? findFirstMatchRegExp(postTexts, VARS.Filters.PP_BLOCKED_TEXT_LC)
-      : findFirstMatch(postTexts, VARS.Filters.PP_BLOCKED_TEXT_LC);
-    if (blockedText.length > 0) {
-      return blockedText;
-    }
-  }
-
-  return hasGlobalFilter ? isGloballyBlockedText(postTexts, VARS) : '';
+  return matchFeedBlockedText(
+    post,
+    getPostBlocks,
+    3,
+    VARS?.Options?.PP_BLOCKED_ENABLED,
+    VARS?.Options?.PP_BLOCKED_RE,
+    VARS?.Filters?.PP_BLOCKED_TEXT_LC,
+    VARS,
+    doc
+  );
 }
 
 export function mp_getBlockedPrices(elBlockOfText, VARS, doc = document) {

@@ -19,6 +19,31 @@ const TABLIST_QUERY = 'div[role="main"] > div > div > div > div > div > div > di
 const CREATE_STORY_QUERY =
   'div[role="main"] > div > div > div > div > div > div > div > div a[href*="/stories/create"]';
 
+const INFO_BOX_KEYS = [
+  'OTHER_INFO_BOX_CLIMATE_SCIENCE',
+  'OTHER_INFO_BOX_CORONAVIRUS',
+  'OTHER_INFO_BOX_SUBSCRIBE'
+];
+
+function appendOpenInNewTabIcon(blockOfIcons, newLink, doc) {
+  const spanSpacer = doc.createElement('span');
+  spanSpacer.innerHTML =
+    '<span><span style="position:absolute;width:1px;height:1px;">&nbsp;</span><span aria-hidden="true"> · </span></span>';
+  blockOfIcons.appendChild(spanSpacer);
+
+  const container = doc.createElement('span');
+  container.className = ICON_NEW_WINDOW_CLASS;
+  const span2 = doc.createElement('span');
+  const linkNew = doc.createElement('a');
+  linkNew.setAttribute('href', newLink);
+  linkNew.innerHTML = ICON_NEW_WINDOW;
+  linkNew.setAttribute('target', '_blank');
+  span2.appendChild(linkNew);
+  container.appendChild(span2);
+
+  blockOfIcons.appendChild(container);
+}
+
 export function getMosquitosQuery() {
   return MOSQUITOS_QUERY;
 }
@@ -72,12 +97,7 @@ export function nf_hasAnimatedGifContent(post, KeyWords) {
 }
 
 export function gf_hasAnimatedGifContent(post, KeyWords) {
-  const postBlocks = getPostBlocks(post);
-  if (postBlocks.length >= 2) {
-    const contentBlock = postBlocks[1];
-    return contentBlock.querySelector(MOSQUITOS_QUERY) !== null ? KeyWords.GF_ANIMATED_GIFS_POSTS : '';
-  }
-  return '';
+  return nf_hasAnimatedGifContent(post, KeyWords);
 }
 
 export function getStoriesParent(element) {
@@ -131,37 +151,16 @@ export function nf_scrubTheSurvey(KeyWords, hideFeature, doc = document) {
 }
 
 export function scrubInfoBoxes(post, VARS, KeyWords, masterKeyWords, hideBlock) {
-  let hiding = false;
-
-  if (VARS?.Options?.OTHER_INFO_BOX_CLIMATE_SCIENCE && masterKeyWords?.pathInfo?.OTHER_INFO_BOX_CLIMATE_SCIENCE) {
-    const elLink = post.querySelector(
-      `a[href*="${masterKeyWords.pathInfo.OTHER_INFO_BOX_CLIMATE_SCIENCE.pathMatch}"]:not([${postAtt}])`
-    );
-    if (elLink !== null) {
-      const block = climbUpTheTree(elLink, 5);
-      hideBlock(block, elLink, KeyWords.OTHER_INFO_BOX_CLIMATE_SCIENCE);
-      hiding = true;
-    }
-  }
-
-  if (!hiding && VARS?.Options?.OTHER_INFO_BOX_CORONAVIRUS && masterKeyWords?.pathInfo?.OTHER_INFO_BOX_CORONAVIRUS) {
-    const elLink = post.querySelector(
-      `a[href*="${masterKeyWords.pathInfo.OTHER_INFO_BOX_CORONAVIRUS.pathMatch}"]:not([${postAtt}])`
-    );
-    if (elLink !== null) {
-      const block = climbUpTheTree(elLink, 5);
-      hideBlock(block, elLink, KeyWords.OTHER_INFO_BOX_CORONAVIRUS);
-      hiding = true;
-    }
-  }
-
-  if (!hiding && VARS?.Options?.OTHER_INFO_BOX_SUBSCRIBE && masterKeyWords?.pathInfo?.OTHER_INFO_BOX_SUBSCRIBE) {
-    const elLink = post.querySelector(
-      `a[href*="${masterKeyWords.pathInfo.OTHER_INFO_BOX_SUBSCRIBE.pathMatch}"]:not([${postAtt}])`
-    );
-    if (elLink !== null) {
-      const block = climbUpTheTree(elLink, 5);
-      hideBlock(block, elLink, KeyWords.OTHER_INFO_BOX_SUBSCRIBE);
+  for (let i = 0; i < INFO_BOX_KEYS.length; i++) {
+    const key = INFO_BOX_KEYS[i];
+    const pathInfo = masterKeyWords?.pathInfo?.[key];
+    if (VARS?.Options?.[key] && pathInfo) {
+      const elLink = post.querySelector(`a[href*="${pathInfo.pathMatch}"]:not([${postAtt}])`);
+      if (elLink !== null) {
+        const block = climbUpTheTree(elLink, 5);
+        hideBlock(block, elLink, KeyWords[key]);
+        return;
+      }
     }
   }
 }
@@ -294,23 +293,7 @@ export function vf_setPostLinkToOpenInNewTab(post, doc = document) {
       }
 
       const newLink = `${publisherLink}videos/${videoId}/`;
-
-      const spanSpacer = doc.createElement('span');
-      spanSpacer.innerHTML =
-        '<span><span style="position:absolute;width:1px;height:1px;">&nbsp;</span><span aria-hidden="true"> · </span></span>';
-      blockOfIcons.appendChild(spanSpacer);
-
-      const container = doc.createElement('span');
-      container.className = ICON_NEW_WINDOW_CLASS;
-      const span2 = doc.createElement('span');
-      const linkNew = doc.createElement('a');
-      linkNew.setAttribute('href', newLink);
-      linkNew.innerHTML = ICON_NEW_WINDOW;
-      linkNew.setAttribute('target', '_blank');
-      span2.appendChild(linkNew);
-      container.appendChild(span2);
-
-      blockOfIcons.appendChild(container);
+      appendOpenInNewTabIcon(blockOfIcons, newLink, doc);
     }
   } catch {
   }
@@ -345,23 +328,7 @@ export function gf_setPostLinkToOpenInNewTab(post, log = '', doc = document) {
       }
 
       const newLink = `${postLink.href.split('?')[0]}posts/${postId}/`;
-
-      const spanSpacer = doc.createElement('span');
-      spanSpacer.innerHTML =
-        '<span><span style="position:absolute;width:1px;height:1px;">&nbsp;</span><span aria-hidden="true"> · </span></span>';
-      blockOfIcons.appendChild(spanSpacer);
-
-      const container = doc.createElement('span');
-      container.className = ICON_NEW_WINDOW_CLASS;
-      const span2 = doc.createElement('span');
-      const linkNew = doc.createElement('a');
-      linkNew.setAttribute('href', newLink);
-      linkNew.innerHTML = ICON_NEW_WINDOW;
-      linkNew.setAttribute('target', '_blank');
-      span2.appendChild(linkNew);
-      container.appendChild(span2);
-
-      blockOfIcons.appendChild(container);
+      appendOpenInNewTabIcon(blockOfIcons, newLink, doc);
     }
   } catch (error) {
     if (log) {

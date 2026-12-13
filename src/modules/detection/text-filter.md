@@ -64,7 +64,7 @@ mp_doBlockingByBlockedText(VARS, hideBoxFn, document);
 ### Codebase Coupling
 - **Re-exported by**: `src/modules/detection/index.js`
 - **Dependencies**: `findFirstMatch`, `findFirstMatchRegExp` from `@/utils/index.js`; `postAtt`, `postAttMPSkip` from `@/constants/index.js`; `extractTextContent`, `mp_scanTreeForText` from `./scanner.js`.
-- **Callers**: `src/modules/feed-cleaners/news-feed-cleaner.js`, `groups-cleaner.js`, `watch-cleaner.js`, `profile-cleaner.js`, `search-cleaner.js`, `marketplace-cleaner.js`; `src/modules/detection/scrubbers.js` (`nf_getBlocksQuery`, `gf_getBlocksQuery`).
+- **Callers**: `src/modules/feed-cleaners/news-feed-cleaner.js`, `groups-cleaner.js`, `watch-cleaner.js`, `profile-cleaner.js`, `search-cleaner.js`, `marketplace-cleaner.js`; `src/modules/detection/scrubbers.js` and `src/modules/detection/rules/groups.js` (`getPostBlocks`).
 - **Tests**: `tests/detection/text-filter.test.js`
 
 </details>
