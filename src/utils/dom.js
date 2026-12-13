@@ -80,16 +80,22 @@ export function querySelectorAllNoChildren(
 
   if (executeAllQueries) {
     const combinedSelector = queryList.join(',');
-    const elements = Array.from(container.querySelectorAll(combinedSelector));
-    return elements.filter((el) => {
-      return el.children.length === 0 && (el.textContent || '').length >= minText;
-    });
+    const elements = container.querySelectorAll(combinedSelector);
+    const matches = [];
+    for (let i = 0; i < elements.length; i++) {
+      const el = elements[i];
+      if (el.firstElementChild === null && (minText <= 0 || (el.textContent || '').length >= minText)) {
+        matches.push(el);
+      }
+    }
+    return matches;
   }
 
-  for (const query of queryList) {
-    const elements = container.querySelectorAll(query);
-    for (const element of elements) {
-      if (element.children.length === 0 && (element.textContent || '').length >= minText) {
+  for (let i = 0; i < queryList.length; i++) {
+    const elements = container.querySelectorAll(queryList[i]);
+    for (let j = 0; j < elements.length; j++) {
+      const element = elements[j];
+      if (element.firstElementChild === null && (minText <= 0 || (element.textContent || '').length >= minText)) {
         return [element];
       }
     }

@@ -56,8 +56,14 @@ export function findFirstMatch(targetText, searchTerms) {
     return '';
   }
 
-  const matched = searchTerms.find((term) => typeof term === 'string' && targetText.includes(term));
-  return matched !== undefined ? matched : '';
+  for (let i = 0; i < searchTerms.length; i++) {
+    const term = searchTerms[i];
+    if (typeof term === 'string' && targetText.includes(term)) {
+      return term;
+    }
+  }
+
+  return '';
 }
 
 export function findFirstMatchRegExp(targetText, patterns) {

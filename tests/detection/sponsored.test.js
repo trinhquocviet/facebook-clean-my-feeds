@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterAll } from 'bun:test';
+import { describe, it, expect, beforeEach, afterAll, spyOn } from 'bun:test';
 import {
   isSponsored,
   isAdTrackingUrl,
@@ -56,6 +56,40 @@ describe('modules/detection/sponsored', () => {
         <div class="post"><svg><use xlink:href="#svg_indirect_1"></use></svg></div>
       `);
       const post = dom.document.querySelector('.post');
+      expect(nf_isSponsored_xlink(post, VARS, dom.document)).toBe(true);
+    });
+
+    it('throttles repeated document svg[id] scans when svg count is unchanged and re-scans on new svg', () => {
+      dom.setHTML('<div class="post1"></div><div class="post2"></div>');
+      const post1 = dom.document.querySelector('.post1');
+      const post2 = dom.document.querySelector('.post2');
+      const qsaSpy = spyOn(dom.document, 'querySelectorAll');
+
+      try {
+        expect(nf_isSponsored_xlink(post1, VARS, dom.document)).toBe(false);
+        expect(nf_isSponsored_xlink(post2, VARS, dom.document)).toBe(false);
+        expect(qsaSpy).toHaveBeenCalledTimes(1);
+
+        const svg = dom.document.createElement('svg');
+        svg.id = 'svg_late';
+        dom.document.body.appendChild(svg);
+        expect(nf_isSponsored_xlink(post2, VARS, dom.document)).toBe(false);
+        expect(qsaSpy).toHaveBeenCalledTimes(2);
+      } finally {
+        qsaSpy.mockRestore();
+      }
+    });
+
+    it('does not poison miss cache when dictionarySponsored is initially empty', () => {
+      dom.setHTML(`
+        <svg id="svg_delayed"><use xlink:href="#txt_delayed"></use></svg>
+        <svg><text id="txt_delayed">Sponsored</text></svg>
+        <div class="post"><svg><use xlink:href="#svg_delayed"></use></svg></div>
+      `);
+      const post = dom.document.querySelector('.post');
+      const emptyVars = { ...VARS, dictionarySponsored: [] };
+
+      expect(nf_isSponsored_xlink(post, emptyVars, dom.document)).toBe(false);
       expect(nf_isSponsored_xlink(post, VARS, dom.document)).toBe(true);
     });
   });
@@ -125,6 +159,20 @@ describe('modules/detection/sponsored', () => {
       const links = Array.from({ length: 10 }, () => `<a href="${longLink}">Ad</a>`).join('');
       const root = dom.setHTML(`<div class="post">${links}</div>`);
       expect(isAdTrackingUrl(root.querySelector('.post'), VARS)).toBe(false);
+    });
+
+    it('fast-exits without running multi-tier querySelectorAll when no __cft__ link exists', () => {
+      VARS.isNF = true;
+      const root = dom.setHTML('<div class="post"><a href="https://www.facebook.com/friend">Friend</a></div>');
+      const post = root.querySelector('.post');
+      const qsaSpy = spyOn(post, 'querySelectorAll');
+
+      try {
+        expect(isAdTrackingUrl(post, VARS)).toBe(false);
+        expect(qsaSpy).not.toHaveBeenCalled();
+      } finally {
+        qsaSpy.mockRestore();
+      }
     });
 
     it('exports isSponsored_TrackingUrl as an exact alias', () => {

@@ -42,7 +42,7 @@ removeDustyElements(post, { propDS: 'cmf_dusted', scanCountMaxLoop: 10 });
 
 ### Execution Rules
 - `hasSizeChanged`: parses inputs with `parseInt(..., 10)`; returns `false` if either is `NaN`, otherwise `Math.abs(newNum - oldNum) > tolerance`.
-- `querySelectorAllNoChildren`: when `executeAllQueries === false`, returns `[element]` on the first matching leaf element; when `true`, joins selectors with `,` and returns all matching leaves.
+- `querySelectorAllNoChildren`: checks `el.firstElementChild === null` (avoiding live `HTMLCollection` allocations) and skips `textContent` reads when `minText <= 0`; when `executeAllQueries === false`, returns `[element]` on the first matching leaf element; when `true`, joins selectors with `,` and returns all matching leaves.
 
 ### Codebase Coupling
 - **Re-exported by**: `src/utils/index.js`

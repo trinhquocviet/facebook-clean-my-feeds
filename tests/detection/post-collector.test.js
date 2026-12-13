@@ -1,5 +1,8 @@
-import { describe, it, expect, beforeEach, afterAll } from 'bun:test';
-import { nf_getCollectionOfPosts } from '@/modules/detection/post-collector.js';
+import { describe, it, expect, beforeEach, afterAll, spyOn } from 'bun:test';
+import {
+  nf_getCollectionOfPosts,
+  resetPostCollectorCache
+} from '@/modules/detection/post-collector.js';
 import { createSharedDom } from '../shared/happy-dom.js';
 
 describe('modules/detection/post-collector', () => {
@@ -7,6 +10,7 @@ describe('modules/detection/post-collector', () => {
 
   beforeEach(() => {
     dom.reset();
+    resetPostCollectorCache();
   });
 
   afterAll(() => {
@@ -46,5 +50,27 @@ describe('modules/detection/post-collector', () => {
     const posts = nf_getCollectionOfPosts(dom.document);
     expect(posts.length).toBe(1);
     expect(posts[0].id).toBe('customPost');
+  });
+
+  it('reuses cached winning standard selector on subsequent calls', () => {
+    dom.setHTML(`
+      <div role="feed">
+        <h3 dir="auto">News Feed</h3>
+        <div>
+          <div data-pagelet="FeedUnit_1"><div><div><div><div id="post1"></div></div></div></div></div>
+        </div>
+      </div>
+    `);
+
+    expect(nf_getCollectionOfPosts(dom.document).length).toBe(1);
+    const qsaSpy = spyOn(dom.document, 'querySelectorAll');
+
+    try {
+      const secondPass = nf_getCollectionOfPosts(dom.document);
+      expect(secondPass.length).toBe(1);
+      expect(qsaSpy).toHaveBeenCalledTimes(1);
+    } finally {
+      qsaSpy.mockRestore();
+    }
   });
 });
