@@ -21,6 +21,10 @@ describe('utils/text', () => {
       expect(cleanText(styled)).toBe('Sponsored');
     });
 
+    test('returns pure ASCII strings unchanged via fast-path', () => {
+      expect(cleanText('Plain ASCII 123!')).toBe('Plain ASCII 123!');
+    });
+
     test('returns empty string for non-string inputs', () => {
       expect(cleanText(null)).toBe('');
       expect(cleanText(undefined)).toBe('');
@@ -112,6 +116,13 @@ describe('utils/text', () => {
       const text = 'Some sample text';
       const patterns = ['[invalid(regex', 'sample'];
       expect(findFirstMatchRegExp(text, patterns)).toBe('sample');
+    });
+
+    test('returns consistent matches across repeated calls with cached RegExp patterns', () => {
+      const patterns = ['[bad(regex', '\\bsponsored\\b', '\\bpromo\\b'];
+      expect(findFirstMatchRegExp('Check this SPONSORED link', patterns)).toBe('\\bsponsored\\b');
+      expect(findFirstMatchRegExp('Another promo offer', patterns)).toBe('\\bpromo\\b');
+      expect(findFirstMatchRegExp('Clean post', patterns)).toBe('');
     });
 
     test('returns empty string if no pattern matches', () => {

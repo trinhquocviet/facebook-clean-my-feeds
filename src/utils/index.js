@@ -1,8 +1,3 @@
-/**
- * Central barrel re-exporting all utility modules.
- * @module utils
- */
-
 export {
   cleanText,
   sanitizeReason,
@@ -22,6 +17,7 @@ export {
 export {
   climbUpTheTree,
   countDescendants,
+  hasAtLeastDescendants,
   querySelectorAllNoChildren,
   hasSizeChanged,
   removeDustyElements
