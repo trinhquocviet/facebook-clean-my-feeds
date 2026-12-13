@@ -19,12 +19,6 @@ const TABLIST_QUERY = 'div[role="main"] > div > div > div > div > div > div > di
 const CREATE_STORY_QUERY =
   'div[role="main"] > div > div > div > div > div > div > div > div a[href*="/stories/create"]';
 
-const INFO_BOX_KEYS = [
-  'OTHER_INFO_BOX_CLIMATE_SCIENCE',
-  'OTHER_INFO_BOX_CORONAVIRUS',
-  'OTHER_INFO_BOX_SUBSCRIBE'
-];
-
 function appendOpenInNewTabIcon(blockOfIcons, newLink, doc) {
   const spanSpacer = doc.createElement('span');
   spanSpacer.innerHTML =
@@ -138,21 +132,6 @@ export function nf_scrubTheSurvey(KeyWords, hideFeature, doc = document) {
     if (elContainer) {
       hideFeature(elContainer, 'Survey', false);
       btnSurvey.setAttribute(postAttChildFlag, KeyWords.NF_SURVEY);
-    }
-  }
-}
-
-export function scrubInfoBoxes(post, VARS, KeyWords, masterKeyWords, hideBlock) {
-  for (let i = 0; i < INFO_BOX_KEYS.length; i++) {
-    const key = INFO_BOX_KEYS[i];
-    const pathInfo = masterKeyWords?.pathInfo?.[key];
-    if (VARS?.Options?.[key] && pathInfo) {
-      const elLink = post.querySelector(`a[href*="${pathInfo.pathMatch}"]:not([${postAtt}])`);
-      if (elLink !== null) {
-        const block = climbUpTheTree(elLink, 5);
-        hideBlock(block, elLink, KeyWords[key]);
-        return;
-      }
     }
   }
 }

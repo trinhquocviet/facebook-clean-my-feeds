@@ -87,11 +87,6 @@ export const SECTIONS = [
     filter: [{ name: 'GLOBAL_BLOCKED_TEXT' }],
   },
   {
-    key: 'OTHER',
-    titleKey: 'DLG_OTHER',
-    prefix: 'OTHER_INFO',
-  },
-  {
     key: 'VERB',
     titleKey: 'DLG_VERBOSITY',
     custom: 'verbosity',

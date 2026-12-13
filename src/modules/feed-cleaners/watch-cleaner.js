@@ -11,8 +11,7 @@ import {
   vf_hideSponsoredBlock,
   vf_scrubSponsoredBlock,
   vf_setPostLinkToOpenInNewTab,
-  swatTheMosquitos,
-  scrubInfoBoxes
+  swatTheMosquitos
 } from '@/modules/detection/index.js';
 import {
   buildCleanerOptionsSignature,
@@ -28,7 +27,6 @@ export function mopUpTheWatchVideosFeed({
   postObscurer = {},
   isTheHouseDirty,
   vf_isTheHouseDirty,
-  masterKeyWords,
   log = '',
   doc = typeof document !== 'undefined' ? document : null,
   windowObj = typeof window !== 'undefined' ? window : null
@@ -125,10 +123,6 @@ export function mopUpTheWatchVideosFeed({
         } else {
           if (VARS.Options?.VF_ANIMATED_GIFS_PAUSE) {
             swatTheMosquitos(post, windowObj);
-            postMutated = true;
-          }
-          if (VARS.hideAnInfoBox) {
-            scrubInfoBoxes(post, VARS, KeyWords, masterKeyWords, hideBlock);
             postMutated = true;
           }
           vf_scrubSponsoredBlock(post, KeyWords, hideBlock);

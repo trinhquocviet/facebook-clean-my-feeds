@@ -41,8 +41,6 @@ export function createInitialState() {
     Filters: {},
     /** Token separator string for delimited keyword filters */
     SEP: FILTER_SEPARATOR,
-    /** Flag indicating whether info / banner boxes should be hidden in current feed */
-    hideAnInfoBox: false,
     /** Dictionary mapping keywords to sponsored categories */
     dictionarySponsored: {},
     /** Dictionary mapping keywords to reels & short videos */

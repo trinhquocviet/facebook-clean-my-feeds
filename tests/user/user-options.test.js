@@ -25,7 +25,7 @@ describe('modules/user/user-options', () => {
       expect(options.NF_SPONSORED).toBe(true);
       expect(VARS.Filters).toBeDefined();
       expect(VARS.Filters.NF_BLOCKED_ENABLED).toBe(false);
-      expect(VARS.hideAnInfoBox).toBe(false);
+      expect('hideAnInfoBox' in VARS).toBe(false);
     });
   });
 

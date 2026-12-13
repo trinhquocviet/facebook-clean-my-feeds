@@ -30,7 +30,7 @@ describe('modules/feed-cleaners/post-cache', () => {
       const sig1 = buildCleanerOptionsSignature(VARS);
       const sig2 = buildCleanerOptionsSignature(VARS);
       expect(sig1).toBe(sig2);
-      expect(sig1).toBe('fallback|en|0');
+      expect(sig1).toBe('fallback|en');
     });
 
     it('uses optionsVersion O(1) fast path without JSON.stringify when optionsVersion > 0', () => {
@@ -40,9 +40,9 @@ describe('modules/feed-cleaners/post-cache', () => {
       VARS.optionsVersion = 3;
       VARS.language = 'en';
 
-      expect(buildCleanerOptionsSignature(VARS)).toBe('v3|en|0');
+      expect(buildCleanerOptionsSignature(VARS)).toBe('v3|en');
       VARS.optionsVersion = 4;
-      expect(buildCleanerOptionsSignature(VARS)).toBe('v4|en|0');
+      expect(buildCleanerOptionsSignature(VARS)).toBe('v4|en');
     });
   });
 

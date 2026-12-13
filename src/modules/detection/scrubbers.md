@@ -1,6 +1,6 @@
 # Feature Scrubbers & Cleaners
 
-> `src/modules/detection/scrubbers.js` — Granular in-post and page-chrome scrubbers for animated GIF pausing, share counts, info boxes, surveys, tablists, sidebars, and open-in-new-tab links.
+> `src/modules/detection/scrubbers.js` — Granular in-post and page-chrome scrubbers for animated GIF pausing, share counts, surveys, tablists, sidebars, and open-in-new-tab links.
 
 ## Key Behavior
 
@@ -31,7 +31,6 @@ nf_cleanTheConsoleTable('Sponsored', KeyWords, nf_hidePost, document);
 - `getStoriesParent(element) -> HTMLElement | null`
 - `nf_scrubTheTabbies(VARS, KeyWords, hideFeature, doc = document) -> void`
 - `nf_scrubTheSurvey(KeyWords, hideFeature, doc = document) -> void`
-- `scrubInfoBoxes(post, VARS, KeyWords, masterKeyWords, hideBlock) -> void`
 - `nf_hideNumberOfShares(post, VARS) -> void`
 - `vf_hideSponsoredBlock(post, queryBlocks, VARS, log = '') -> void`
 - `vf_scrubSponsoredBlock(post, KeyWords, hideBlock) -> void`

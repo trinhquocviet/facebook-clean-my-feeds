@@ -17,16 +17,15 @@ function serializeFilters(filters) {
 
 export function buildCleanerOptionsSignature(VARS) {
   const lang = VARS?.language || '';
-  const hideInfo = VARS?.hideAnInfoBox ? 1 : 0;
   if (typeof VARS?.optionsVersion === 'number' && VARS.optionsVersion > 0) {
-    return `v${VARS.optionsVersion}|${lang}|${hideInfo}`;
+    return `v${VARS.optionsVersion}|${lang}`;
   }
   try {
     const opts = VARS?.Options;
     const filters = VARS?.Filters;
-    return `${lang}|${opts ? JSON.stringify(opts) : ''}|${serializeFilters(filters)}|${hideInfo}`;
+    return `${lang}|${opts ? JSON.stringify(opts) : ''}|${serializeFilters(filters)}`;
   } catch {
-    return `fallback|${lang}|${hideInfo}`;
+    return `fallback|${lang}`;
   }
 }
 

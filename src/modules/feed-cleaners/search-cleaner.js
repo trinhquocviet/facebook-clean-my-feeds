@@ -2,8 +2,7 @@ import {
   isSponsored,
   nf_isBlockedText,
   resetPostBlocksCache,
-  swatTheMosquitos,
-  scrubInfoBoxes
+  swatTheMosquitos
 } from '@/modules/detection/index.js';
 import { stampContainerClean } from '@/modules/dirty-checker/index.js';
 import {
@@ -21,7 +20,6 @@ export function mopUpTheSearchFeed({
   postObscurer,
   isTheHouseDirty,
   sf_isTheHouseDirty,
-  masterKeyWords,
   doc = typeof document !== 'undefined' ? document : null,
   windowObj = typeof window !== 'undefined' ? window : null
 }, overrideDoc) {
@@ -34,8 +32,7 @@ export function mopUpTheSearchFeed({
 
   const {
     nf_isPostAlreadyHidden,
-    nf_hidePost,
-    hideBlock
+    nf_hidePost
   } = postObscurer || {};
 
   if (VARS.Options?.NF_BLOCKED_ENABLED) {
@@ -80,10 +77,6 @@ export function mopUpTheSearchFeed({
         VARS.echoCount = 0;
         if (VARS.Options?.NF_ANIMATED_GIFS_PAUSE) {
           swatTheMosquitos(post, windowObj);
-          postMutated = true;
-        }
-        if (VARS.hideAnInfoBox) {
-          scrubInfoBoxes(post, VARS, KeyWords, masterKeyWords, hideBlock);
           postMutated = true;
         }
         recordSettledPost(scannedSearchPostsCache, post, optionsSig, 0, postMutated ? null : settled.snapshot);

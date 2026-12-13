@@ -13,7 +13,7 @@
 ```js
 import { mopUpTheWatchVideosFeed } from '@/modules/feed-cleaners/watch-cleaner.js';
 
-mopUpTheWatchVideosFeed({ VARS, KeyWords, postObscurer, vf_isTheHouseDirty, masterKeyWords, doc, windowObj });
+mopUpTheWatchVideosFeed({ VARS, KeyWords, postObscurer, vf_isTheHouseDirty, doc, windowObj });
 ```
 
 ---
@@ -24,7 +24,7 @@ mopUpTheWatchVideosFeed({ VARS, KeyWords, postObscurer, vf_isTheHouseDirty, mast
 *Extends the Key Behavior above with exact symbols, invariants, and cross-module dependencies.*
 
 ### Exports & Constants
-- `mopUpTheWatchVideosFeed({ VARS, KeyWords, postObscurer, isTheHouseDirty, vf_isTheHouseDirty, masterKeyWords, log, doc, windowObj }) -> void`
+- `mopUpTheWatchVideosFeed({ VARS, KeyWords, postObscurer, isTheHouseDirty, vf_isTheHouseDirty, log, doc, windowObj }) -> void`
 
 ### State & Invariants
 - `scannedWatchPostsCache`: `WeakMap` storing settled surviving video post signatures.

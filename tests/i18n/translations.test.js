@@ -3,7 +3,6 @@ import {
   masterKeyWords,
   translations,
   defaults,
-  pathInfo,
   getTranslation,
   getSupportedLanguages,
   buildSponsoredDictionary,
@@ -28,9 +27,9 @@ describe('i18n Module & Locales', () => {
       }
     });
 
-    it('should include all required baseline keys in English (77 keys)', () => {
+    it('should include all required baseline keys in English (73 keys)', () => {
       const enKeys = Object.keys(translations.en);
-      expect(enKeys.length).toBe(77);
+      expect(enKeys.length).toBe(73);
       expect(translations.en.SPONSORED).toBe('Sponsored');
       expect(translations.en.DLG_TITLE).toBe('Clean my feeds - simplified UI');
       expect(translations.en.LANGUAGE_DIRECTION).toBe('ltr');
@@ -70,6 +69,10 @@ describe('i18n Module & Locales', () => {
         expect(loc.MP_BLOCKED_FEED).toBeUndefined();
         expect(loc.PP_BLOCKED_FEED).toBeUndefined();
         expect(loc.CMF_DIALOG_LANGUAGE_DEFAULT).toBeUndefined();
+        expect(loc.OTHER_INFO_BOX_CORONAVIRUS).toBeUndefined();
+        expect(loc.OTHER_INFO_BOX_CLIMATE_SCIENCE).toBeUndefined();
+        expect(loc.OTHER_INFO_BOX_SUBSCRIBE).toBeUndefined();
+        expect(loc.DLG_OTHER).toBeUndefined();
       }
     });
 
@@ -105,7 +108,7 @@ describe('i18n Module & Locales', () => {
       const fallback = getTranslation('unknown-LANG');
       expect(fallback.SPONSORED).toBe('Sponsored');
       expect(fallback.DLG_TITLE).toBe('Clean my feeds - simplified UI');
-      expect(Object.keys(fallback).length).toBe(77);
+      expect(Object.keys(fallback).length).toBe(73);
 
       const emptyFallback = getTranslation('');
       expect(emptyFallback.SPONSORED).toBe('Sponsored');
@@ -181,32 +184,25 @@ describe('i18n Module & Locales', () => {
   });
 
   describe('Backward Compatibility of masterKeyWords', () => {
-    it('should maintain masterKeyWords structure with translations, defaults, pathInfo', () => {
+    it('should maintain masterKeyWords structure with translations and defaults without pathInfo', () => {
       expect(masterKeyWords.translations).toBe(translations);
       expect(masterKeyWords.defaults).toBe(defaults);
-      expect(masterKeyWords.pathInfo).toBe(pathInfo);
+      expect(masterKeyWords.pathInfo).toBeUndefined();
       expect(Object.keys(masterKeyWords.translations).length).toBe(23);
-      expect(Object.keys(masterKeyWords.defaults).length).toBe(49);
+      expect(Object.keys(masterKeyWords.defaults).length).toBe(46);
       expect(defaults.CMF_DIALOG_OPTION).toBeUndefined();
       expect(defaults.GF_PAID_PARTNERSHIP).toBeUndefined();
       expect(defaults.DLG_VERBOSITY).toBeUndefined();
       expect(defaults.VERBOSITY_LEVEL).toBe('1');
+      expect(defaults.OTHER_INFO_BOX_CORONAVIRUS).toBeUndefined();
+      expect(defaults.OTHER_INFO_BOX_CLIMATE_SCIENCE).toBeUndefined();
+      expect(defaults.OTHER_INFO_BOX_SUBSCRIBE).toBeUndefined();
     });
 
     it('should maintain defaults values', () => {
       expect(defaults.SPONSORED).toBe(true);
       expect(defaults.GLOBAL_BLOCKED_ENABLED).toBe(false);
       expect(defaults.GLOBAL_BLOCKED_RE).toBe(false);
-    });
-
-    it('should support pathInfo both as string and with .pathMatch property', () => {
-      expect(pathInfo.OTHER_INFO_BOX_CORONAVIRUS.pathMatch).toBe('/coronavirus_info/');
-      expect(pathInfo.OTHER_INFO_BOX_CLIMATE_SCIENCE.pathMatch).toBe('/climatescienceinfo/');
-      expect(pathInfo.OTHER_INFO_BOX_SUBSCRIBE.pathMatch).toBe('/support/');
-
-      // String coercion check
-      expect(String(pathInfo.OTHER_INFO_BOX_CLIMATE_SCIENCE)).toBe('/climatescienceinfo/');
-      expect(`${pathInfo.OTHER_INFO_BOX_SUBSCRIBE}`).toBe('/support/');
     });
   });
 });

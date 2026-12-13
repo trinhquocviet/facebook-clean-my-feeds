@@ -255,12 +255,48 @@ describe('modules/dialog/index', () => {
 });
 
 describe('modules/dialog/createDialog schema', () => {
+  let restoreGlobals;
+
+  beforeEach(() => {
+    dom.reset();
+    restoreGlobals = installGlobalDom(dom);
+  });
+
+  afterEach(() => {
+    restoreGlobals?.();
+  });
+
   test('includes GLOBAL section in SECTIONS', async () => {
     const { SECTIONS } = await import('@/modules/dialog/createDialog.js');
     const globalSection = SECTIONS.find((s) => s.key === 'GLOBAL');
     expect(globalSection).toBeDefined();
     expect(globalSection.titleKey).toBe('DLG_GLOBAL');
     expect(globalSection.filter).toEqual([{ name: 'GLOBAL_BLOCKED_TEXT' }]);
+  });
+
+  test('omits OTHER section and renders no OTHER_INFO checkboxes', async () => {
+    const { SECTIONS, createDialog } = await import('@/modules/dialog/createDialog.js');
+    const { getTranslation, getSupportedLanguages, masterKeyWords } = await import('@/i18n/index.js');
+
+    expect(SECTIONS.find((s) => s.key === 'OTHER')).toBeUndefined();
+
+    createDialog(false, {
+      VARS: {
+        language: 'en',
+        Options: { ...masterKeyWords.defaults },
+        SEP: '¦¦',
+      },
+      KeyWords: getTranslation('en'),
+      masterKeyWords,
+      getSupportedLanguages,
+      toggleDialog: () => {},
+      cloneKeywords: () => {},
+    });
+
+    expect(dom.document.querySelector('[data-cmf-section="NF"]')).not.toBeNull();
+    expect(dom.document.querySelector('input[name="NF_SPONSORED"]')).not.toBeNull();
+    expect(dom.document.querySelector('[data-cmf-section="OTHER"]')).toBeNull();
+    expect(dom.document.querySelector('input[name^="OTHER_INFO"]')).toBeNull();
   });
 });
 

@@ -20,7 +20,7 @@ describe('State Module', () => {
       expect(state1.optionsReady).toBe(false);
       expect(state1.Filters).toEqual({});
       expect(state1.SEP).toBe('¦¦');
-      expect(state1.hideAnInfoBox).toBe(false);
+      expect('hideAnInfoBox' in state1).toBe(false);
       expect(state1.dictionarySponsored).toEqual({});
       expect(state1.dictionaryReelsAndShortVideos).toEqual({});
       expect(state1.echoEl).toBeNull();
@@ -33,7 +33,7 @@ describe('State Module', () => {
     it('should explicitly define all previously dynamic properties', () => {
       const state = createInitialState();
 
-      expect(state.hideAnInfoBox).toBe(false);
+      expect('hideAnInfoBox' in state).toBe(false);
       expect(state.hideWithNoCaptionAtt).toBe('');
       expect(state.prevQuery).toBe('');
     });

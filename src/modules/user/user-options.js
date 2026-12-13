@@ -67,9 +67,8 @@ export async function getUserOptions(ctx) {
   }
 
   // 4. Apply default options and detect changes
-  const { options, changed, hideAnInfoBox } = applyDefaultOptions(rawOptions, masterKeyWords.defaults);
+  const { options, changed } = applyDefaultOptions(rawOptions, masterKeyWords.defaults);
   VARS.Options = options;
-  VARS.hideAnInfoBox = hideAnInfoBox;
 
   // 5. Persist if missing defaults were applied (e.g. first run or schema migration)
   if (changed) {

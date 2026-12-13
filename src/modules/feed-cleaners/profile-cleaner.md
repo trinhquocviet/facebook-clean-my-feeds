@@ -1,6 +1,6 @@
 # Profile Page Cleaner
 
-> `src/modules/feed-cleaners/profile-cleaner.js` — Filters blocked keywords, animated GIFs, and info boxes on user profile timelines.
+> `src/modules/feed-cleaners/profile-cleaner.js` — Filters blocked keywords and animated GIFs on user profile timelines.
 
 ## Key Behavior
 
@@ -12,7 +12,7 @@
 ```js
 import { mopUpTheProfilePage } from '@/modules/feed-cleaners/profile-cleaner.js';
 
-mopUpTheProfilePage({ VARS, KeyWords, postObscurer, pp_isTheHouseDirty, masterKeyWords, doc, windowObj });
+mopUpTheProfilePage({ VARS, KeyWords, postObscurer, pp_isTheHouseDirty, doc, windowObj });
 ```
 
 ---
@@ -23,7 +23,7 @@ mopUpTheProfilePage({ VARS, KeyWords, postObscurer, pp_isTheHouseDirty, masterKe
 *Extends the Key Behavior above with exact symbols, invariants, and cross-module dependencies.*
 
 ### Exports & Constants
-- `mopUpTheProfilePage({ VARS, KeyWords, postObscurer, isTheHouseDirty, pp_isTheHouseDirty, masterKeyWords, doc, windowObj }, overrideDoc) -> void`
+- `mopUpTheProfilePage({ VARS, KeyWords, postObscurer, isTheHouseDirty, pp_isTheHouseDirty, doc, windowObj }, overrideDoc) -> void`
 
 ### State & Invariants
 - `scannedProfilePostsCache`: `WeakMap` storing surviving profile post signatures.
