@@ -35,7 +35,7 @@ flowchart TD
 ```js
 import { createScheduler } from '@/modules/lifecycle/index.js';
 
-const scheduler = createScheduler({ VARS, setFeedSettings, cleaners });
+const scheduler = createScheduler({ VARS, setFeedSettings, runActiveCleaner });
 scheduler.start();
 scheduler.stop();
 ```
@@ -50,26 +50,27 @@ scheduler.stop();
 ### Exports & Constants
 - `FAST_SLEEP = 50`, `IDLE_SLEEP = 1000`, `SCROLL_THRESHOLD = 20`, `URL_POLL_MS = 500`
 - `calculateSleepDuration(noChangeCounter)`: `<16 → 50`, `<31 → 75`, `<46 → 100`, `<61 → 150`, `>=61 → 1000`
-- `createScheduler({ VARS, setFeedSettings, cleaners, windowObj = window }) → { start, stop, processPage }`
+- `createScheduler({ VARS, setFeedSettings, runActiveCleaner, windowObj = window, documentObj = document, now = performance.now, onError = console.error }) → { start, stop, processPage }`
 
 ### Closure State & Invariants
-- `timerId` / `intervalId`: `scheduleNext(delay)` clears `timerId` before `setTimeout(..., Math.max(0, delay))` → at most **1** pending timeout.
-- `lastCleaningTime`: stamped in `finally` **after** cleaner returns, preventing back-to-back runs when a scan exceeds `sleepDuration`.
-- `started` / `stopped`: `start()` no-ops if `!windowObj || started`; `stop()` sets `stopped = true`, removes `scroll`/`popstate` listeners, and clears both timers so in-flight ticks cannot re-arm.
+- `timerId` / `intervalId`: `scheduleNext(delay)` clears `timerId` before `setTimeout(..., Math.max(0, delay))` → at most **1** pending timeout; pauses both timers while `documentObj.hidden === true`.
+- `lastCleaningTime`: initialized to `-Infinity` (cold-start safe with monotonic `performance.now()`) and stamped via `now()` in `finally` **after** cleaner returns, preventing back-to-back runs when a scan exceeds `sleepDuration`.
+- `started` / `stopped`: `start()` no-ops if `!windowObj || started` and defers timers if started while hidden; `stop()` sets `stopped = true`, removes `scroll`/`popstate`/`visibilitychange` listeners, and clears both timers so in-flight ticks cannot re-arm.
 
 ### Execution Rules
 - `processPage(eventType = 'timing')`:
-  - `eventType === 'timing'` and `Date.now() - lastCleaningTime < sleepDuration` → `scheduleNext(remaining)` and return early.
-  - Non-`'timing'` bypasses jitter guard; `'url-changed'` calls `setFeedSettings()` before cleaning.
+  - `eventType === 'timing'` and `now() - lastCleaningTime < sleepDuration` → `scheduleNext(remaining)` and return early.
+  - Non-`'timing'` bypasses jitter guard; `'url-changed'` calls `setFeedSettings()` before calling `runActiveCleaner?.()`.
   - `finally` computes `sleepDuration = VARS.isAF ? calculateSleepDuration(VARS.noChangeCounter) : IDLE_SLEEP`.
-- `runActiveCleaner()` (exclusive `if/else if` priority): `isNF → mopUpTheNewsFeed`, `isGF → mopUpTheGroupsFeed`, `isVF → mopUpTheWatchVideosFeed`, `isMF → mopUpTheMarketplaceFeed`, `isSF → mopUpTheSearchFeed`, `isRF → mopUpTheReelFeed('sleeping')`, `isPP → mopUpTheProfilePage`.
-- `onScroll()` (`{ passive: true }`): if `|scrollY - prevScrollY| > 20` → updates `prevScrollY`, calls `wake()` (`VARS.noChangeCounter = 0`, `sleepDuration = 50`, `scheduleNext(50 - elapsed)`).
-- `onPopState()` / `onUrlPoll()` (`500ms`): fires `processPage('url-changed')` on `popstate` or `VARS.prevURL !== windowObj.location?.href`.
+- `onScroll()` (`{ passive: true }`): if `|scrollY - prevScrollY| > 20` → updates `prevScrollY`, calls `wake()` (resets `VARS.noChangeCounter = 0`; skips `scheduleNext` if already in `FAST_SLEEP` with a pending `timerId`, otherwise sets `sleepDuration = 50` and calls `scheduleNext(50 - elapsed)`).
+- `checkUrlChange()` (`popstate` + `500ms` interval): fires `processPage('url-changed')` only when `VARS.prevURL !== windowObj.location?.href`.
+- `onVisibilityChange()` (`document.visibilitychange`): clears both timers when `documentObj.hidden` becomes `true`; when visible again, restarts URL polling and runs `processPage('url-changed')` (if URL changed) or `wake()`.
 
 ### Codebase Coupling
-- **Caller**: `src/index.js` constructs and starts the scheduler in `startUp()`.
+- **Caller**: `src/index.js` wires `cleaners.runActiveCleaner` and starts the scheduler in `startUp()`.
+- **Dispatcher**: `src/modules/feed-cleaners/factory.js` (`createFeedCleaners().runActiveCleaner`) maps `VARS.isNF..isPP` to the bound feed cleaners.
 - **Router**: `src/modules/feed-router/feed-router.js` (`setFeedSettings`) mutates `VARS.prevURL`, `VARS.isAF`, `VARS.isNF..isPP`, and resets `VARS.noChangeCounter = 0`.
 - **Cleaners & Dirty Checkers**: `src/modules/dirty-checker/` increments `VARS.noChangeCounter`; `src/modules/feed-cleaners/` resets it to `0` on ≥ 16-char DOM length changes.
-- **Tests**: `tests/lifecycle/scheduler.test.js` (10 tests: ramp tiers, route dispatch, single-timer cancellation, jitter reschedule, scroll coalescing, idempotent start/stop, off-feed `1000ms` fallback, exception recovery).
+- **Tests**: `tests/lifecycle/scheduler.test.js` (14 tests: ramp tiers, factory route dispatch, cold-start `now() === 0`, single-timer cancellation, deterministic early-tick reschedule, scroll no-churn coalescing, `popstate` deduplication, background-tab pause/resume + hidden start, idempotent start/stop, off-feed `1000ms` fallback, exception recovery).
 
 </details>

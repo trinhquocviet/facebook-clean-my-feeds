@@ -68,7 +68,7 @@ export function createFeedCleaners({
     windowObj
   });
 
-  return {
+  const cleaners = {
     mopUpTheNewsFeed: () => mopUpTheNewsFeed(getContext(dirtyChecker?.isTheHouseDirty)),
     mopUpTheGroupsFeed: () => mopUpTheGroupsFeed(getContext(dirtyChecker?.gf_isTheHouseDirty)),
     mopUpTheWatchVideosFeed: () => mopUpTheWatchVideosFeed(getContext(dirtyChecker?.vf_isTheHouseDirty)),
@@ -80,4 +80,25 @@ export function createFeedCleaners({
     mp_stopTrackingDirtIntoMyHouse: () => mp_stopTrackingDirtIntoMyHouse(doc),
     mp_hideSponsoredItems: () => mp_hideSponsoredItems(VARS, getKeyWords ? getKeyWords() : {}, doc)
   };
+
+  const activeCleanerRoutes = [
+    ['isNF', () => cleaners.mopUpTheNewsFeed()],
+    ['isGF', () => cleaners.mopUpTheGroupsFeed()],
+    ['isVF', () => cleaners.mopUpTheWatchVideosFeed()],
+    ['isMF', () => cleaners.mopUpTheMarketplaceFeed()],
+    ['isSF', () => cleaners.mopUpTheSearchFeed()],
+    ['isRF', () => cleaners.mopUpTheReelFeed('sleeping')],
+    ['isPP', () => cleaners.mopUpTheProfilePage()]
+  ];
+
+  cleaners.runActiveCleaner = () => {
+    for (const [flag, run] of activeCleanerRoutes) {
+      if (VARS?.[flag]) {
+        run();
+        return;
+      }
+    }
+  };
+
+  return cleaners;
 }
