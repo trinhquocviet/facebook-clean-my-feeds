@@ -271,16 +271,9 @@ import { createScheduler } from './modules/lifecycle/index.js';
         scheduler = createScheduler({
           VARS,
           setFeedSettings,
-          cleaners: {
-            mopUpTheNewsFeed,
-            mopUpTheGroupsFeed,
-            mopUpTheWatchVideosFeed,
-            mopUpTheMarketplaceFeed,
-            mopUpTheSearchFeed,
-            mopUpTheReelFeed,
-            mopUpTheProfilePage
-          },
-          windowObj: window
+          runActiveCleaner: cleaners.runActiveCleaner,
+          windowObj: window,
+          documentObj: doc
         });
         scheduler.start();
         firstRun = false;

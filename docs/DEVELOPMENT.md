@@ -23,17 +23,18 @@ bun install
 | :--- | :--- | :--- |
 | `bun run build` | Bundles `src/index.js` using Bun + Terser, prepending userscript metadata banner. | `dist/fb-clean-my-feeds.user.js` |
 | `bun run dev` *(or `bun run watch`)* | Watches `src/` for file changes and triggers automatic rebuilds. | `dist/fb-clean-my-feeds.user.js` |
-| `bun test` | Executes the complete test suite across all 25 test files (201 tests, 1469 assertions). | Console output |
+| `bun test` | Executes the complete test suite across all 25 test files (225 tests, 1,543 assertions). | Console output |
 | `bun run clean` | Deletes the `dist/` build directory. | `dist/` removed |
 
 ---
 
 ## 3. Critical Invariants
 
-1. **Protected Release Directory**:
-   - `greasyfork-release/` is strictly immutable to automated tools.
+1. **Source & Legacy Directories**:
+   - Active project source code lives exclusively in `src/`.
+   - `greasyfork-release/` and `uBO-sponsored-filter/` are legacy codebases and are not supported or included by the build pipeline.
+   - `greasyfork-release/` is strictly immutable to automated tools; modifying it is reserved for manual maintainer releases.
    - All automated builds, compilation targets, and test scripts must output to `dist/fb-clean-my-feeds.user.js`.
-   - Modifying `greasyfork-release/` is strictly reserved for manual maintainer releases.
 2. **Zero Telemetry & Privacy**:
    - No external network requests (`fetch()`, `XMLHttpRequest`, `GM.xmlHttpRequest`).
    - No dynamic code execution (`eval()`, `new Function()`).
@@ -76,7 +77,7 @@ The project maintains 23 discrete language translation dictionaries in `src/i18n
 
 ## 5. Test Suite Structure
 
-Automated tests are located in `tests/` and run natively with `bun test`. The suite encompasses **25 test files**, **201 unit tests**, and **1,469 assertions**:
+Automated tests are located in `tests/` and run natively with `bun test`. The suite encompasses **25 test files**, **225 unit tests**, and **1,543 assertions**:
 
 | Directory | Target Component | Coverage Description |
 | :--- | :--- | :--- |
@@ -87,7 +88,7 @@ Automated tests are located in `tests/` and run natively with `bun test`. The su
 | `tests/feed-cleaners/` | `src/modules/feed-cleaners/` | Tests feed cleaner waterfall, dirty skipping, and post hiding calls. |
 | `tests/feed-router/` | `src/modules/feed-router/` | Tests SPA URL pattern routing and chronological feed (`?sk=h_chr`) redirection. |
 | `tests/i18n/` | `src/i18n/` | Validates key completeness (86 keys) and fallback resolution across all 23 locales. |
-| `tests/lifecycle/` | `src/modules/lifecycle/` | Tests 5-tier adaptive sleep ramping, scroll wake-up, and SPA navigation listener. |
+| `tests/lifecycle/` | `src/modules/lifecycle/` | Tests 5-tier adaptive sleep ramping, factory route dispatch, scroll wake-up, SPA navigation dedup, and `visibilitychange` pause/resume. |
 | `tests/post-obscurer/` | `src/modules/post-obscurer/` | Tests `<details><summary>` DOM reparenting, class duplication, and CPID consecutive post aggregation. |
 | `tests/state/` | `src/state/` | Tests initial state creation, property stabilization, and option containers. |
 | `tests/style-injector/` | `src/modules/style-injector/` | Tests session-randomized attributes and stylesheet injection. |
@@ -99,7 +100,7 @@ Automated tests are located in `tests/` and run natively with `bun test`. The su
 
 ## 6. Pull Request Guidelines
 
-1. Ensure all tests pass: `bun test` (201 pass, 0 fail).
+1. Ensure all tests pass: `bun test` (225 pass, 0 fail).
 2. Ensure bundle builds cleanly: `bun run build`.
 3. Verify git status has no unintended changes in `greasyfork-release/`.
 4. Follow Conventional Commits format (`feat:`, `fix:`, `refactor:`, `docs:`, `chore:`).

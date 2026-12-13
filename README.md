@@ -6,6 +6,9 @@
 
 A userscript for Tampermonkey and Violentmonkey that hides sponsored posts, suggested content, Reels, and unwanted items across Facebook feeds.
 
+> [!NOTE]
+> Active project source code lives in `src/`. The `greasyfork-release/` and `uBO-sponsored-filter/` directories are legacy codebases and are not supported by the build.
+
 ---
 
 ## About This Fork
