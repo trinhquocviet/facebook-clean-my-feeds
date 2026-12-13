@@ -18,7 +18,6 @@ export default {
   "NF_SHARES": "# Поширити",
   "NF_AUTO_REDIR_TO_MOST_RECENT": "Автоматичне перенаправлення на сторінку «Найновіші»",
   "NF_LIKES_MAXIMUM": "Максимальна кількість «Подобається».",
-  "GF_PAID_PARTNERSHIP": "Оплачуване партнерство",
   "GF_SUGGESTIONS": "Пропозиції / Рекомендації",
   "GF_SHORT_REEL_VIDEO": "Reel/коротке відео",
   "GF_ANIMATED_GIFS_POSTS": "Анімовані GIF-файли",
@@ -30,25 +29,6 @@ export default {
   "VF_ANIMATED_GIFS_PAUSE": "Призупинити анімовані GIF-файли",
   "PP_ANIMATED_GIFS_POSTS": "Анімовані GIF-файли",
   "PP_ANIMATED_GIFS_PAUSE": "Призупинити анімовані GIF-файли",
-  "NF_BLOCKED_FEED": [
-    "Стрічка новин",
-    "Стрічка Групи",
-    "Стрічка відео"
-  ],
-  "GF_BLOCKED_FEED": [
-    "Стрічка новин",
-    "Стрічка Групи",
-    "Стрічка відео"
-  ],
-  "VF_BLOCKED_FEED": [
-    "Стрічка новин",
-    "Стрічка Групи",
-    "Стрічка відео"
-  ],
-  "MP_BLOCKED_FEED": [
-    "Стрічка Marketplace"
-  ],
-  "PP_BLOCKED_FEED": "",
   "OTHER_INFO_BOX_CORONAVIRUS": "Коронавірус (інформаційне вікно)",
   "OTHER_INFO_BOX_CLIMATE_SCIENCE": "Наука про клімат (інформаційне вікно)",
   "OTHER_INFO_BOX_SUBSCRIBE": "Підписатися (інформаційне вікно)",
@@ -92,13 +72,7 @@ export default {
   ],
   "CMF_DIALOG_LANGUAGE_LABEL": "Очистити мову мого вікна діалогу",
   "CMF_DIALOG_LANGUAGE": "Українська",
-  "CMF_DIALOG_LANGUAGE_DEFAULT": "Використовувати мову сайту",
   "GM_MENU_SETTINGS": "Параметри",
-  "CMF_DIALOG_LOCATION": "Розташування діалогового вікна «Очистити мої стрічки»",
-  "CMF_DIALOG_OPTION": [
-    "ліва сторона",
-    "права сторона"
-  ],
   "DLG_TIPS": "Підказки",
   "DLG_TIPS_CONTENT": "Очищення кешу браузера призведе до скидання налаштувань до значень за замовчуванням.\n\nВикористовуйте кнопки «Експорт» та «Імпорт», щоб створити резервну копію та відновити налаштовані налаштування.",
   "DLG_BUTTONS": [

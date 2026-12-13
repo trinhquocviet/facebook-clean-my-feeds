@@ -18,7 +18,6 @@ export default {
   "NF_SHARES": "# مشاركات",
   "NF_AUTO_REDIR_TO_MOST_RECENT": "إعادة التوجيه التلقائي إلى صفحة \"الأحدث\"",
   "NF_LIKES_MAXIMUM": "الحد الأقصى لعدد الإعجابات",
-  "GF_PAID_PARTNERSHIP": "شراكة مدفوعة",
   "GF_SUGGESTIONS": "الاقتراحات / التوصيات",
   "GF_SHORT_REEL_VIDEO": "بكرة / فيديو قصير",
   "GF_ANIMATED_GIFS_POSTS": "صور GIF المتحركة",
@@ -30,25 +29,6 @@ export default {
   "VF_ANIMATED_GIFS_PAUSE": "وقفة ملفات GIF المتحركة",
   "PP_ANIMATED_GIFS_POSTS": "صور GIF المتحركة",
   "PP_ANIMATED_GIFS_PAUSE": "وقفة ملفات GIF المتحركة",
-  "NF_BLOCKED_FEED": [
-    "موجز الأخبار",
-    "تغذية المجموعات",
-    "تغذية الفيديو"
-  ],
-  "GF_BLOCKED_FEED": [
-    "موجز الأخبار",
-    "تغذية المجموعات",
-    "تغذية الفيديو"
-  ],
-  "VF_BLOCKED_FEED": [
-    "موجز الأخبار",
-    "تغذية المجموعات",
-    "تغذية الفيديو"
-  ],
-  "MP_BLOCKED_FEED": [
-    "السوق تغذية"
-  ],
-  "PP_BLOCKED_FEED": "",
   "OTHER_INFO_BOX_CORONAVIRUS": "فيروس كورونا (صندوق المعلومات)",
   "OTHER_INFO_BOX_CLIMATE_SCIENCE": "علوم المناخ (صندوق المعلومات)",
   "OTHER_INFO_BOX_SUBSCRIBE": "(صندوق المعلومات) الاشتراك",
@@ -92,13 +72,7 @@ export default {
   ],
   "CMF_DIALOG_LANGUAGE_LABEL": "نظف لغة صندوق حوار تغذيتي",
   "CMF_DIALOG_LANGUAGE": "العربية",
-  "CMF_DIALOG_LANGUAGE_DEFAULT": "استخدم لغة الموقع",
   "GM_MENU_SETTINGS": "الإعدادات",
-  "CMF_DIALOG_LOCATION": "موقع مربع الحوار \"تنظيف موجز ويباتي\"",
-  "CMF_DIALOG_OPTION": [
-    "الجهه اليسرى",
-    "الجانب الصحيح"
-  ],
   "DLG_TIPS": "تلميحات",
   "DLG_TIPS_CONTENT": "سيؤدي مسح ذاكرة التخزين المؤقت للمتصفح إلى إعادة تعيين الإعدادات إلى قيمها الافتراضية.\n\nاستخدم الزرين \"تصدير\" و \"استيراد\" للنسخ الاحتياطي واستعادة الإعدادات المخصصة.",
   "DLG_BUTTONS": [

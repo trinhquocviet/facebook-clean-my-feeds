@@ -17,7 +17,6 @@ export const defaults = {
   NF_SHARES: false,
   NF_AUTO_REDIR_TO_MOST_RECENT: false,
   NF_LIKES_MAXIMUM: false,
-  GF_PAID_PARTNERSHIP: true,
   GF_SUGGESTIONS: false,
   GF_SHORT_REEL_VIDEO: false,
   GF_ANIMATED_GIFS_POSTS: false,
@@ -46,10 +45,9 @@ export const defaults = {
   PP_BLOCKED_RE: false,
   GLOBAL_BLOCKED_ENABLED: false,
   GLOBAL_BLOCKED_RE: false,
-  DLG_VERBOSITY: '1',
+  VERBOSITY_LEVEL: '1',
   VERBOSITY_DEBUG: false,
   CMF_BTN_OPTION: '0',
-  CMF_DIALOG_OPTION: '0',
 };
 
 export default defaults;

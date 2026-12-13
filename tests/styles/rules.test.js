@@ -133,13 +133,16 @@ describe('styles/index', () => {
       const posTopRight = rules.find(r => r.selector.includes('top-right'));
       expect(posTopRight).toBeDefined();
 
-      const dlgRight = rules.find(r => r.selector.includes('data-cmf-dlg="right"'));
+      const dlgRight = rules.find(r => r.selector === 'html[data-cmf-pos="top-right"] .fb-cmf');
       expect(dlgRight).toBeDefined();
+      for (const rule of rules) {
+        expect(rule.selector).not.toContain('data-cmf-dlg');
+      }
     });
 
     test('does not contain dialog transitions or footer button rules', () => {
       const rules = getToggleRules(dummyVars);
-      const dialogTransition = rules.find(r => r.selector === '.fb-cmf');
+      const dialogTransition = rules.find(r => r.selector === '.fb-cmf' && r.styles.includes('transition:'));
       expect(dialogTransition).toBeUndefined();
 
       const footerBtn = rules.find(r => r.selector.includes('.cmf-btn'));

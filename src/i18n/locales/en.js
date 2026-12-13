@@ -18,7 +18,6 @@ export default {
   "NF_SHARES": "# shares",
   "NF_AUTO_REDIR_TO_MOST_RECENT": "Auto-redirect to \"Most Recent\" page",
   "NF_LIKES_MAXIMUM": "Maximum number of Likes",
-  "GF_PAID_PARTNERSHIP": "Paid partnership",
   "GF_SUGGESTIONS": "Suggestions / Recommendations",
   "GF_SHORT_REEL_VIDEO": "Reel/short video",
   "GF_ANIMATED_GIFS_POSTS": "Animated GIFs",
@@ -30,27 +29,6 @@ export default {
   "VF_ANIMATED_GIFS_PAUSE": "Pause animated GIFs",
   "PP_ANIMATED_GIFS_POSTS": "Animated GIFs",
   "PP_ANIMATED_GIFS_PAUSE": "Pause animated GIFs",
-  "NF_BLOCKED_FEED": [
-    "News Feed",
-    "Groups Feed",
-    "Videos Feed"
-  ],
-  "GF_BLOCKED_FEED": [
-    "News Feed",
-    "Groups Feed",
-    "Videos Feed"
-  ],
-  "VF_BLOCKED_FEED": [
-    "News Feed",
-    "Groups Feed",
-    "Videos Feed"
-  ],
-  "MP_BLOCKED_FEED": [
-    "Marketplace Feed"
-  ],
-  "PP_BLOCKED_FEED": [
-    "Profile page"
-  ],
   "OTHER_INFO_BOX_CORONAVIRUS": "Coronavirus (information box)",
   "OTHER_INFO_BOX_CLIMATE_SCIENCE": "Climate Science (information box)",
   "OTHER_INFO_BOX_SUBSCRIBE": "Subscribe (information box)",
@@ -94,13 +72,7 @@ export default {
   ],
   "CMF_DIALOG_LANGUAGE_LABEL": "Clean my feeds' dialog-box language",
   "CMF_DIALOG_LANGUAGE": "English",
-  "CMF_DIALOG_LANGUAGE_DEFAULT": "Use site language",
   "GM_MENU_SETTINGS": "Settings",
-  "CMF_DIALOG_LOCATION": "Location of Clean my feeds' dialog box",
-  "CMF_DIALOG_OPTION": [
-    "left side",
-    "right side"
-  ],
   "DLG_TIPS": "Tips",
   "DLG_TIPS_CONTENT": "Clearing your browser's cache will reset your settings to their default values.\n\nUse the \"Export\" and \"Import\" buttons to backup and restore your customised settings.",
   "DLG_BUTTONS": [

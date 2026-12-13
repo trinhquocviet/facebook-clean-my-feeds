@@ -9,7 +9,7 @@ import {
   createFilterPanel,
   createNote,
 } from '@/modules/dialog/components.js';
-import { createToggleButton, addLegendEvents } from '@/modules/dialog/toggle.js';
+import { createToggleButton, bindSectionEvents } from '@/modules/dialog/toggle.js';
 import { updateDialog } from '@/modules/dialog/updateDialog.js';
 import { buildMoppingDialog, bindDialogKeys } from '@/modules/dialog/index.js';
 import { saveUserOptions, exportUserOptions, importUserOptions, resetUserOptions } from '@/modules/dialog/actions.js';
@@ -294,10 +294,10 @@ describe('modules/dialog/toggle', () => {
     expect(dom.document.body.contains(mockCtx.VARS.btnToggleEl)).toBe(true);
   });
 
-  test('addLegendEvents wires section open states based on defaultOpenKey', () => {
+  test('bindSectionEvents wires section open states based on defaultOpenKey', () => {
     dom.setHTML('<div id="fbcmf"><details class="cmf-section" data-cmf-section="NF"></details></div>');
     const section = dom.document.querySelector('.cmf-section');
-    addLegendEvents({});
+    bindSectionEvents({});
     expect(section.open).toBe(true);
   });
 });

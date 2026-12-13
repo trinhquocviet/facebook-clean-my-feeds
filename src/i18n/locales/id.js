@@ -18,7 +18,6 @@ export default {
   "NF_SHARES": "# Kali dibagikan",
   "NF_AUTO_REDIR_TO_MOST_RECENT": "Pengalihan otomatis ke halaman \"Terbaru\"",
   "NF_LIKES_MAXIMUM": "Jumlah maksimum Suka",
-  "GF_PAID_PARTNERSHIP": "Kemitraan berbayar",
   "GF_SUGGESTIONS": "Saran / Rekomendasi",
   "GF_SHORT_REEL_VIDEO": "Reel/video pendek",
   "GF_ANIMATED_GIFS_POSTS": "GIF animasi",
@@ -30,25 +29,6 @@ export default {
   "VF_ANIMATED_GIFS_PAUSE": "Jeda GIF animasi",
   "PP_ANIMATED_GIFS_POSTS": "GIF animasi",
   "PP_ANIMATED_GIFS_PAUSE": "Jeda GIF animasi",
-  "NF_BLOCKED_FEED": [
-    "Umpan Berita",
-    "Umpan Grup",
-    "Umpan Video"
-  ],
-  "GF_BLOCKED_FEED": [
-    "Umpan Berita",
-    "Umpan Grup",
-    "Umpan Video"
-  ],
-  "VF_BLOCKED_FEED": [
-    "Umpan Berita",
-    "Umpan Grup",
-    "Umpan Video"
-  ],
-  "MP_BLOCKED_FEED": [
-    "Umpan Marketplace"
-  ],
-  "PP_BLOCKED_FEED": "",
   "OTHER_INFO_BOX_CORONAVIRUS": "Virus Corona (kotak informasi)",
   "OTHER_INFO_BOX_CLIMATE_SCIENCE": "Ilmu iklim (kotak informasi)",
   "OTHER_INFO_BOX_SUBSCRIBE": "Berlangganan (kotak informasi)",
@@ -92,13 +72,7 @@ export default {
   ],
   "CMF_DIALOG_LANGUAGE_LABEL": "Bersihkan bahasa kotak dialog umpan saya",
   "CMF_DIALOG_LANGUAGE": "Bahasa Indonesia",
-  "CMF_DIALOG_LANGUAGE_DEFAULT": "Gunakan bahasa situs",
   "GM_MENU_SETTINGS": "Pengaturan",
-  "CMF_DIALOG_LOCATION": "Lokasi kotak dialog Bersihkan umpan saya",
-  "CMF_DIALOG_OPTION": [
-    "sisi kiri",
-    "sisi kanan"
-  ],
   "DLG_TIPS": "Tips",
   "DLG_TIPS_CONTENT": "Menghapus cache browser Anda akan mengatur ulang pengaturan Anda ke nilai defaultnya.\n\nGunakan tombol \"Ekspor\" dan \"Impor\" untuk mencadangkan dan memulihkan pengaturan khusus Anda.",
   "DLG_BUTTONS": [

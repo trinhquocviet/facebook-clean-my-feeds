@@ -1,16 +1,14 @@
-import { generateRandomString, buildStylesheet } from '@/utils/index.js';
+import {
+  generateRandomString,
+  buildStylesheet,
+  resolveButtonPosition
+} from '@/utils/index.js';
 import { ICON_NEW_WINDOW_CLASS } from '@/constants/index.js';
 import {
   getPostHideRules,
   getDialogRules,
   getToggleRules
 } from '@/styles/index.js';
-
-const POS_MAP = Object.freeze({
-  '0': 'bottom-left',
-  '1': 'top-right',
-  '2': 'disabled',
-});
 
 function setAttributeIfChanged(el, name, value) {
   if (el && el.getAttribute(name) !== value) {
@@ -75,26 +73,8 @@ export function addCSS(VARS, doc = document) {
 }
 
 export function addExtraCSS(VARS, masterKeyWords, doc = document) {
-  let cmfBtnLocation = masterKeyWords?.defaults?.CMF_BTN_OPTION ?? '0';
-  let cmfDlgLocation = masterKeyWords?.defaults?.CMF_DIALOG_OPTION ?? '0';
-
-  if (VARS.Options && Object.prototype.hasOwnProperty.call(VARS.Options, 'CMF_BTN_OPTION')) {
-    if (VARS.Options.CMF_BTN_OPTION.toString() !== '') {
-      cmfBtnLocation = VARS.Options.CMF_BTN_OPTION;
-    }
-  }
-  if (VARS.Options && Object.prototype.hasOwnProperty.call(VARS.Options, 'CMF_DIALOG_OPTION')) {
-    if (VARS.Options.CMF_DIALOG_OPTION.toString() !== '') {
-      cmfDlgLocation = VARS.Options.CMF_DIALOG_OPTION;
-    }
-  }
-  cmfBtnLocation = cmfBtnLocation.toString();
-  cmfDlgLocation = cmfDlgLocation.toString();
-
-  const posValue = POS_MAP[cmfBtnLocation] || 'bottom-left';
-  const dlgValue = cmfDlgLocation === '1' ? 'right' : 'left';
+  const posValue = resolveButtonPosition(VARS?.Options, masterKeyWords?.defaults);
 
   setAttributeIfChanged(doc.querySelector('.fb-cmf-toggle'), 'data-cmf-pos', posValue);
   setAttributeIfChanged(doc.documentElement, 'data-cmf-pos', posValue);
-  setAttributeIfChanged(doc.getElementById('fbcmf'), 'data-cmf-dlg', dlgValue);
 }

@@ -18,7 +18,6 @@ export default {
   "NF_SHARES": "# dalījās",
   "NF_AUTO_REDIR_TO_MOST_RECENT": "Automātiska novirzīšana uz lapu “Jaunākā”",
   "NF_LIKES_MAXIMUM": "Maksimālais atzīmju Patīk skaits",
-  "GF_PAID_PARTNERSHIP": "Apmaksāta sadarbība",
   "GF_SUGGESTIONS": "Ieteikumi",
   "GF_SHORT_REEL_VIDEO": "Ruļļa/īss video",
   "GF_ANIMATED_GIFS_POSTS": "Animētos GIF",
@@ -30,25 +29,6 @@ export default {
   "VF_ANIMATED_GIFS_PAUSE": "Apturiet animētos GIF",
   "PP_ANIMATED_GIFS_POSTS": "Animētos GIF",
   "PP_ANIMATED_GIFS_PAUSE": "Apturiet animētos GIF",
-  "NF_BLOCKED_FEED": [
-    "Ziņu plūsma",
-    "Grupu plūsma",
-    "Video plūsma"
-  ],
-  "GF_BLOCKED_FEED": [
-    "Ziņu plūsma",
-    "Grupu plūsma",
-    "Video plūsma"
-  ],
-  "VF_BLOCKED_FEED": [
-    "Ziņu plūsma",
-    "Grupu plūsma",
-    "Video plūsma"
-  ],
-  "MP_BLOCKED_FEED": [
-    "Marketplace"
-  ],
-  "PP_BLOCKED_FEED": "",
   "OTHER_INFO_BOX_CORONAVIRUS": "Koronavīruss (informācijas lodziņš)",
   "OTHER_INFO_BOX_CLIMATE_SCIENCE": "Klimata zinātne (informācijas lodziņš)",
   "OTHER_INFO_BOX_SUBSCRIBE": "Abonēt (informācijas lodziņš)",
@@ -92,13 +72,7 @@ export default {
   ],
   "CMF_DIALOG_LANGUAGE_LABEL": "Tīrīt manu barošanas kastē dialoga valodu",
   "CMF_DIALOG_LANGUAGE": "Latviešu",
-  "CMF_DIALOG_LANGUAGE_DEFAULT": "Izmantot vietnes valodu",
   "GM_MENU_SETTINGS": "Iestatījumi",
-  "CMF_DIALOG_LOCATION": "Dialoglodziņa Tīrīt manas plūsmas atrašanās vieta",
-  "CMF_DIALOG_OPTION": [
-    "kreisā puse",
-    "labā puse"
-  ],
   "DLG_TIPS": "Padomi",
   "DLG_TIPS_CONTENT": "Iztīrot pārlūkprogrammas kešatmiņu, iestatījumi tiks atiestatīti uz noklusējuma vērtībām.\n\nIzmantojiet pogas \"Eksportēt\" un \"Importēt\", lai dublētu un atjaunotu pielāgotos iestatījumus.",
   "DLG_BUTTONS": [

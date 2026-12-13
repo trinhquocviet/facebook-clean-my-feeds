@@ -18,7 +18,6 @@ export default {
   "NF_SHARES": "# μερίδια",
   "NF_AUTO_REDIR_TO_MOST_RECENT": "Αυτόματη ανακατεύθυνση στη σελίδα \"Πιο πρόσφατα\"",
   "NF_LIKES_MAXIMUM": "Μέγιστα \"Μου αρέσει\"",
-  "GF_PAID_PARTNERSHIP": "Πληρωμένη συνεργασία",
   "GF_SUGGESTIONS": "Προτάσεις / Συστάσεις",
   "GF_SHORT_REEL_VIDEO": "Ριλς/μικρό βίντεο",
   "GF_ANIMATED_GIFS_POSTS": "Κινούμενες εικόνες GIF",
@@ -30,25 +29,6 @@ export default {
   "VF_ANIMATED_GIFS_PAUSE": "Παύση κινούμενων GIF",
   "PP_ANIMATED_GIFS_POSTS": "Κινούμενες εικόνες GIF",
   "PP_ANIMATED_GIFS_PAUSE": "Παύση κινούμενων GIF",
-  "NF_BLOCKED_FEED": [
-    "Ροή ειδήσεων",
-    "Ροή ομάδων",
-    "Ροή βίντεο"
-  ],
-  "GF_BLOCKED_FEED": [
-    "Ροή ειδήσεων",
-    "Ροή ομάδων",
-    "Ροή βίντεο"
-  ],
-  "VF_BLOCKED_FEED": [
-    "Ροή ειδήσεων",
-    "Ροή ομάδων",
-    "Ροή βίντεο"
-  ],
-  "MP_BLOCKED_FEED": [
-    "Ροή Marketplace"
-  ],
-  "PP_BLOCKED_FEED": "",
   "OTHER_INFO_BOX_CORONAVIRUS": "Κορονοϊός (πλαίσιο πληροφοριών)",
   "OTHER_INFO_BOX_CLIMATE_SCIENCE": "Επιστήμη του κλίματος (πλαίσιο πληροφοριών)",
   "OTHER_INFO_BOX_SUBSCRIBE": "Εγγραφή (πλαίσιο πληροφοριών)",
@@ -92,13 +72,7 @@ export default {
   ],
   "CMF_DIALOG_LANGUAGE_LABEL": "Καθαρίστε τη γλώσσα του παραθύρου διαλόγου με τα τροφοδοτούμενα μου",
   "CMF_DIALOG_LANGUAGE": "Ελληνικά",
-  "CMF_DIALOG_LANGUAGE_DEFAULT": "Χρήση γλώσσας ιστότοπου",
   "GM_MENU_SETTINGS": "Ρυθμίσεις",
-  "CMF_DIALOG_LOCATION": "Τοποθεσία της διαλόγου \"Καθαρισμός των ροών μου\"",
-  "CMF_DIALOG_OPTION": [
-    "αριστερή πλευρά",
-    "δεξιά πλευρά"
-  ],
   "DLG_TIPS": "Συμβουλές",
   "DLG_TIPS_CONTENT": "Η εκκαθάριση της μνήμης cache του προγράμματος περιήγησης θα επαναφέρει τις ρυθμίσεις σας στις προεπιλεγμένες τιμές τους.\n\nΧρησιμοποιήστε τα κουμπιά \"Εξαγωγή\" και \"Εισαγωγή\" για να δημιουργήσετε αντίγραφο ασφαλείας και να επαναφέρετε τις εξατομικευμένες ρυθμίσεις σας.",
   "DLG_BUTTONS": [

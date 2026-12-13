@@ -18,7 +18,6 @@ export default {
   "NF_SHARES": "# lượt chia sẻ",
   "NF_AUTO_REDIR_TO_MOST_RECENT": "Tự động chuyển đến \"Bài gần đây\"",
   "NF_LIKES_MAXIMUM": "Số lượt thích tối đa",
-  "GF_PAID_PARTNERSHIP": "Mối quan hệ tài trợ",
   "GF_SUGGESTIONS": "Đề xuất / Khuyến nghị",
   "GF_SHORT_REEL_VIDEO": "Reel / video ngắn",
   "GF_ANIMATED_GIFS_POSTS": "GIF động",
@@ -30,25 +29,6 @@ export default {
   "VF_ANIMATED_GIFS_PAUSE": "Tạm dừng các ảnh GIF động",
   "PP_ANIMATED_GIFS_POSTS": "GIF động",
   "PP_ANIMATED_GIFS_PAUSE": "Tạm dừng các ảnh GIF động",
-  "NF_BLOCKED_FEED": [
-    "Nguồn cấp tin tức",
-    "Nguồn cấp dữ liệu Nhóm",
-    "Nguồn cấp dữ liệu video"
-  ],
-  "GF_BLOCKED_FEED": [
-    "Nguồn cấp tin tức",
-    "Nguồn cấp dữ liệu Nhóm",
-    "Nguồn cấp dữ liệu video"
-  ],
-  "VF_BLOCKED_FEED": [
-    "Nguồn cấp tin tức",
-    "Nguồn cấp dữ liệu Nhóm",
-    "Nguồn cấp dữ liệu video"
-  ],
-  "MP_BLOCKED_FEED": [
-    "Nguồn cấp dữ liệu Marketplace"
-  ],
-  "PP_BLOCKED_FEED": "",
   "OTHER_INFO_BOX_CORONAVIRUS": "Virus corona (hộp thông tin)",
   "OTHER_INFO_BOX_CLIMATE_SCIENCE": "Khoa học khí hậu (hộp thông tin)",
   "OTHER_INFO_BOX_SUBSCRIBE": "Đăng kí (hộp thông tin)",
@@ -92,13 +72,7 @@ export default {
   ],
   "CMF_DIALOG_LANGUAGE_LABEL": "Làm sạch ngôn ngữ của hộp thoại của tôi",
   "CMF_DIALOG_LANGUAGE": "Tiếng Việt",
-  "CMF_DIALOG_LANGUAGE_DEFAULT": "Sử dụng ngôn ngữ trang web",
   "GM_MENU_SETTINGS": "Cài đặt",
-  "CMF_DIALOG_LOCATION": "Vị trí của hộp thoại Làm sạch nguồn cấp dữ liệu của tôi",
-  "CMF_DIALOG_OPTION": [
-    "bên trái",
-    "bên phải"
-  ],
   "DLG_TIPS": "Thủ thuật",
   "DLG_TIPS_CONTENT": "Xóa bộ nhớ cache của trình duyệt sẽ đặt lại cài đặt của bạn về các giá trị mặc định của chúng.\n\nSử dụng các nút \"Xuất\" và \"Nhập\" để sao lưu và khôi phục cài đặt tùy chỉnh của bạn.",
   "DLG_BUTTONS": [

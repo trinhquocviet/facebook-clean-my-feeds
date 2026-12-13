@@ -18,7 +18,6 @@ export default {
   "NF_SHARES": "# udostępnienia",
   "NF_AUTO_REDIR_TO_MOST_RECENT": "Automatyczne przekierowanie do strony „Najnowsze”",
   "NF_LIKES_MAXIMUM": "Maksymalna ilość \"Lubię to!\"",
-  "GF_PAID_PARTNERSHIP": "Post sponsorowany",
   "GF_SUGGESTIONS": "Sugestie / Zalecenia",
   "GF_SHORT_REEL_VIDEO": "Reel/krótki film",
   "GF_ANIMATED_GIFS_POSTS": "Animowane GIF-y",
@@ -30,25 +29,6 @@ export default {
   "VF_ANIMATED_GIFS_PAUSE": "Wstrzymaj animowane GIF-y",
   "PP_ANIMATED_GIFS_POSTS": "Animowane GIF-y",
   "PP_ANIMATED_GIFS_PAUSE": "Wstrzymaj animowane GIF-y",
-  "NF_BLOCKED_FEED": [
-    "Kanał aktualności",
-    "Kanał grup",
-    "Kanał wideo"
-  ],
-  "GF_BLOCKED_FEED": [
-    "Kanał aktualności",
-    "Kanał grup",
-    "Kanał wideo"
-  ],
-  "VF_BLOCKED_FEED": [
-    "Kanał aktualności",
-    "Kanał grup",
-    "Kanał wideo"
-  ],
-  "MP_BLOCKED_FEED": [
-    "Kanał Marketplace"
-  ],
-  "PP_BLOCKED_FEED": "",
   "OTHER_INFO_BOX_CORONAVIRUS": "Koronawirus (skrzynka informacyjna)",
   "OTHER_INFO_BOX_CLIMATE_SCIENCE": "Nauka o klimacie (skrzynka informacyjna)",
   "OTHER_INFO_BOX_SUBSCRIBE": "Subskrybuj (pole informacyjne)",
@@ -92,13 +72,7 @@ export default {
   ],
   "CMF_DIALOG_LANGUAGE_LABEL": "Wyczyść język mojego okna dialogowego z wiadomościami",
   "CMF_DIALOG_LANGUAGE": "Polski",
-  "CMF_DIALOG_LANGUAGE_DEFAULT": "Użyj języka witryny",
   "GM_MENU_SETTINGS": "Ustawienia",
-  "CMF_DIALOG_LOCATION": "Lokalizacja okna dialogowego Wyczyść moje kanały",
-  "CMF_DIALOG_OPTION": [
-    "lewa strona",
-    "prawa strona"
-  ],
   "DLG_TIPS": "Sugestia",
   "DLG_TIPS_CONTENT": "Wyczyszczenie pamięci podręcznej przeglądarki spowoduje zresetowanie ustawień do wartości domyślnych.\n\nUżyj przycisków „Eksportuj” i „Importuj”, aby wykonać kopię zapasową i przywrócić niestandardowe ustawienia.",
   "DLG_BUTTONS": [

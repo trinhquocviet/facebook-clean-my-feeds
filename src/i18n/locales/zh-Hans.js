@@ -18,7 +18,6 @@ export default {
   "NF_SHARES": "#次分享",
   "NF_AUTO_REDIR_TO_MOST_RECENT": "自动重定向到“最新”页面",
   "NF_LIKES_MAXIMUM": "最大点赞数",
-  "GF_PAID_PARTNERSHIP": "有偿合作",
   "GF_SUGGESTIONS": "建议/建议",
   "GF_SHORT_REEL_VIDEO": "卷轴和短视频",
   "GF_ANIMATED_GIFS_POSTS": "动图 GIF",
@@ -30,25 +29,6 @@ export default {
   "VF_ANIMATED_GIFS_PAUSE": "暂停动画 GIF",
   "PP_ANIMATED_GIFS_POSTS": "动图 GIF",
   "PP_ANIMATED_GIFS_PAUSE": "暂停动画 GIF",
-  "NF_BLOCKED_FEED": [
-    "新闻提要",
-    "组提要",
-    "视频提要"
-  ],
-  "GF_BLOCKED_FEED": [
-    "新闻提要",
-    "组提要",
-    "视频提要"
-  ],
-  "VF_BLOCKED_FEED": [
-    "新闻提要",
-    "组提要",
-    "视频提要"
-  ],
-  "MP_BLOCKED_FEED": [
-    "市场提要"
-  ],
-  "PP_BLOCKED_FEED": "",
   "OTHER_INFO_BOX_CORONAVIRUS": "冠状病毒（信息框）",
   "OTHER_INFO_BOX_CLIMATE_SCIENCE": "气候科学（信息框）",
   "OTHER_INFO_BOX_SUBSCRIBE": "订阅（信息框）",
@@ -92,13 +72,7 @@ export default {
   ],
   "CMF_DIALOG_LANGUAGE_LABEL": "清理我的动态框语言",
   "CMF_DIALOG_LANGUAGE": "中文（简体）",
-  "CMF_DIALOG_LANGUAGE_DEFAULT": "使用网站语言",
   "GM_MENU_SETTINGS": "设置",
-  "CMF_DIALOG_LOCATION": "“清理我的提要”对话框位置",
-  "CMF_DIALOG_OPTION": [
-    "左边",
-    "右边"
-  ],
   "DLG_TIPS": "提示",
   "DLG_TIPS_CONTENT": "清除浏览器缓存会将您的设置重置为默认值。\n\n使用“导出”和“导入”按钮来备份和恢复您的自定义设置。",
   "DLG_BUTTONS": [

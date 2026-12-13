@@ -18,7 +18,6 @@ export default {
   "NF_SHARES": "Condivisioni: #",
   "NF_AUTO_REDIR_TO_MOST_RECENT": "Reindirizzamento automatico alla pagina \"Più recenti\"",
   "NF_LIKES_MAXIMUM": "Numero massimo di Mi piace",
-  "GF_PAID_PARTNERSHIP": "Partnership pubblicizzata",
   "GF_SUGGESTIONS": "Suggerimenti / Raccomandazioni",
   "GF_SHORT_REEL_VIDEO": "Bobina/breve video",
   "GF_ANIMATED_GIFS_POSTS": "GIF animate",
@@ -30,25 +29,6 @@ export default {
   "VF_ANIMATED_GIFS_PAUSE": "Metti in pausa le GIF animate",
   "PP_ANIMATED_GIFS_POSTS": "GIF animate",
   "PP_ANIMATED_GIFS_PAUSE": "Metti in pausa le GIF animate",
-  "NF_BLOCKED_FEED": [
-    "Feed di notizie",
-    "Feed di gruppo",
-    "Feed di video"
-  ],
-  "GF_BLOCKED_FEED": [
-    "Feed di notizie",
-    "Feed di gruppo",
-    "Feed di video"
-  ],
-  "VF_BLOCKED_FEED": [
-    "Feed di notizie",
-    "Feed di gruppo",
-    "Feed di video"
-  ],
-  "MP_BLOCKED_FEED": [
-    "Feed id Marketplace"
-  ],
-  "PP_BLOCKED_FEED": "",
   "OTHER_INFO_BOX_CORONAVIRUS": "Coronavirus (casella informativa)",
   "OTHER_INFO_BOX_CLIMATE_SCIENCE": "Scienza del clima (casella informativa)",
   "OTHER_INFO_BOX_SUBSCRIBE": "Iscriviti (casella informativa)",
@@ -92,13 +72,7 @@ export default {
   ],
   "CMF_DIALOG_LANGUAGE_LABEL": "Pulisci la lingua della mia casella di dialogo feed",
   "CMF_DIALOG_LANGUAGE": "Italiano",
-  "CMF_DIALOG_LANGUAGE_DEFAULT": "Usa la lingua del sito",
   "GM_MENU_SETTINGS": "Impostazioni",
-  "CMF_DIALOG_LOCATION": "Posizione della finestra di dialogo Pulisci i miei feed",
-  "CMF_DIALOG_OPTION": [
-    "lato sinistro",
-    "lato destro"
-  ],
   "DLG_TIPS": "Suggerimenti",
   "DLG_TIPS_CONTENT": "La cancellazione della cache del browser ripristinerà le impostazioni ai valori predefiniti.\n\nUtilizza i pulsanti \"Esporta\" e \"Importa\" per eseguire il backup e ripristinare le impostazioni personalizzate.",
   "DLG_BUTTONS": [

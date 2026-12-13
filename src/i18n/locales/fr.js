@@ -18,7 +18,6 @@ export default {
   "NF_SHARES": "# partages",
   "NF_AUTO_REDIR_TO_MOST_RECENT": "Redirection automatique vers la page « La plus récente »",
   "NF_LIKES_MAXIMUM": "Nombre maximum de J'aime",
-  "GF_PAID_PARTNERSHIP": "Partenariat rémunéré",
   "GF_SUGGESTIONS": "Suggestions / Recommandations",
   "GF_SHORT_REEL_VIDEO": "Bobine/courte vidéo",
   "GF_ANIMATED_GIFS_POSTS": "GIF animés",
@@ -30,25 +29,6 @@ export default {
   "VF_ANIMATED_GIFS_PAUSE": "Mettre en pause les GIF animés",
   "PP_ANIMATED_GIFS_POSTS": "GIF animés",
   "PP_ANIMATED_GIFS_PAUSE": "Mettre en pause les GIF animés",
-  "NF_BLOCKED_FEED": [
-    "Fil de nouvelles",
-    "Flux de groupes",
-    "Flux de vidéos"
-  ],
-  "GF_BLOCKED_FEED": [
-    "Fil de nouvelles",
-    "Flux de groupes",
-    "Flux de vidéos"
-  ],
-  "VF_BLOCKED_FEED": [
-    "Fil de nouvelles",
-    "Flux de groupes",
-    "Flux de vidéos"
-  ],
-  "MP_BLOCKED_FEED": [
-    "Flux de la place de marché"
-  ],
-  "PP_BLOCKED_FEED": "",
   "OTHER_INFO_BOX_CORONAVIRUS": "Coronavirus (encadré d'information)",
   "OTHER_INFO_BOX_CLIMATE_SCIENCE": "Science du climat (encadré d'information)",
   "OTHER_INFO_BOX_SUBSCRIBE": "S’abonner (encadré d'information)",
@@ -92,13 +72,7 @@ export default {
   ],
   "CMF_DIALOG_LANGUAGE_LABEL": "Nettoyer la langue de ma boîte de dialogue de flux",
   "CMF_DIALOG_LANGUAGE": "Français",
-  "CMF_DIALOG_LANGUAGE_DEFAULT": "Utiliser la langue du site",
   "GM_MENU_SETTINGS": "Paramètres",
-  "CMF_DIALOG_LOCATION": "Emplacement de la boîte de dialogue Nettoyer mes flux",
-  "CMF_DIALOG_OPTION": [
-    "côté gauche",
-    "côté droit"
-  ],
   "DLG_TIPS": "Des astuces",
   "DLG_TIPS_CONTENT": "Vider le cache de votre navigateur réinitialisera vos paramètres à leurs valeurs par défaut.\n\nUtilisez les boutons \"Exporter\" et \"Importer\" pour sauvegarder et restaurer vos paramètres personnalisés.",
   "DLG_BUTTONS": [

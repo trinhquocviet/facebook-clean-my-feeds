@@ -27,3 +27,8 @@ export {
   objectToCss,
   compileRules
 } from './css-builder.js';
+
+export {
+  BUTTON_POSITIONS,
+  resolveButtonPosition
+} from './position.js';

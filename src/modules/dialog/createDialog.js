@@ -121,10 +121,6 @@ function renderCustomisations(rows, ctx) {
     rows.appendChild(createRB('CMF_BTN_OPTION', i.toString(), KeyWords.CMF_BTN_OPTION[i], ctx));
   }
   rows.appendChild(document.createElement('br'));
-  rows.appendChild(createNote(`${KeyWords.CMF_DIALOG_LOCATION}:`, 'cmf-field__label'));
-  rows.appendChild(createRB('CMF_DIALOG_OPTION', '0', KeyWords.CMF_DIALOG_OPTION[0], ctx));
-  rows.appendChild(createRB('CMF_DIALOG_OPTION', '1', KeyWords.CMF_DIALOG_OPTION[1], ctx));
-  rows.appendChild(document.createElement('br'));
   rows.appendChild(createSelectLanguage(ctx));
 }
 
@@ -393,11 +389,7 @@ export function createDialog(languageChanged = false, ctx) {
     document.body.appendChild(dlg);
   }
 
-  if (typeof dlg.setAttribute === 'function') {
-    dlg.setAttribute('dir', KeyWords.LANGUAGE_DIRECTION || 'ltr');
-    const cmfDlgLocation = (ctx?.VARS?.Options?.CMF_DIALOG_OPTION ?? ctx?.masterKeyWords?.defaults?.CMF_DIALOG_OPTION ?? '0').toString();
-    dlg.setAttribute('data-cmf-dlg', cmfDlgLocation === '1' ? 'right' : 'left');
-  }
+  dlg.setAttribute('dir', KeyWords.LANGUAGE_DIRECTION || 'ltr');
   renderHeaderTitle(hdrTitle, ctx);
   renderSectionsContent(cnt, ctx);
   bindSectionEvents(ctx);

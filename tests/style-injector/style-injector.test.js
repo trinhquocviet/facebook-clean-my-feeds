@@ -42,26 +42,32 @@ describe('modules/style-injector', () => {
     expect(VARS.cssID).toBe(firstCSSID);
   });
 
-  it('addExtraCSS configures data attributes on toggle button and dialog', () => {
+  it('addExtraCSS configures data-cmf-pos for top-right, bottom-left, and disabled without setting data-cmf-dlg', () => {
     dom.setHTML('<div class="fb-cmf-toggle"></div><div id="fbcmf"></div>');
     addCSS(VARS, dom.document);
-    VARS.Options = {
-      CMF_BTN_OPTION: '1',
-      CMF_DIALOG_OPTION: '1'
-    };
 
+    VARS.Options = { CMF_BTN_OPTION: '1' };
     addExtraCSS(VARS, masterKeyWords, dom.document);
-
+    expect(dom.document.documentElement.getAttribute('data-cmf-pos')).toBe('top-right');
     expect(dom.document.querySelector('.fb-cmf-toggle').getAttribute('data-cmf-pos')).toBe('top-right');
-    expect(dom.document.getElementById('fbcmf').getAttribute('data-cmf-dlg')).toBe('right');
+    expect(dom.document.getElementById('fbcmf').getAttribute('data-cmf-dlg')).toBeNull();
+
+    VARS.Options = { CMF_BTN_OPTION: '0' };
+    addExtraCSS(VARS, masterKeyWords, dom.document);
+    expect(dom.document.documentElement.getAttribute('data-cmf-pos')).toBe('bottom-left');
+    expect(dom.document.getElementById('fbcmf').getAttribute('data-cmf-dlg')).toBeNull();
+
+    VARS.Options = { CMF_BTN_OPTION: '2' };
+    addExtraCSS(VARS, masterKeyWords, dom.document);
+    expect(dom.document.documentElement.getAttribute('data-cmf-pos')).toBe('disabled');
+    expect(dom.document.getElementById('fbcmf').getAttribute('data-cmf-dlg')).toBeNull();
   });
 
   it('addExtraCSS updates documentElement and injects banner CSS without [role="banner"] in DOM', () => {
     dom.setHTML('<div class="fb-cmf-toggle"></div>');
     addCSS(VARS, dom.document);
     VARS.Options = {
-      CMF_BTN_OPTION: '1',
-      CMF_DIALOG_OPTION: '0'
+      CMF_BTN_OPTION: '1'
     };
 
     addExtraCSS(VARS, masterKeyWords, dom.document);
@@ -104,8 +110,7 @@ describe('modules/style-injector', () => {
     dom.setHTML('<div class="fb-cmf-toggle"></div>');
     addCSS(VARS, dom.document);
     VARS.Options = {
-      CMF_BTN_OPTION: '1',
-      CMF_DIALOG_OPTION: '0'
+      CMF_BTN_OPTION: '1'
     };
     addExtraCSS(VARS, masterKeyWords, dom.document);
     expect(dom.document.documentElement.getAttribute('data-cmf-pos')).toBe('top-right');
