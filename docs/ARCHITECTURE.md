@@ -130,13 +130,14 @@ src/
 6. **Scheduler Ignition**: Launches the adaptive scheduler loop.
 
 ### 3.2 Adaptive Lifecycle Scheduler (`src/modules/lifecycle/scheduler.js`)
-Instead of using an unconstrained `MutationObserver` that fires hundreds of times per second during infinite scroll, the script employs an adaptive polling and event-driven wake-up architecture:
+Instead of using an unconstrained `MutationObserver` that fires hundreds of times per second during infinite scroll, the script employs an adaptive polling and event-driven wake-up architecture using a monotonic clock (`performance.now()`):
 - **Adaptive Sleep Ramping**:
   - When the DOM changes (house is dirty), loop sleep time resets to **50ms**.
   - As consecutive loops detect no change, the sleep time escalates through 5 tiers: `50ms -> 75ms -> 100ms -> 150ms -> 1000ms`.
-- **Event Wake-Ups**:
-  - **Scroll Listener**: Wakes the scheduler immediately if user scrolls vertically by more than **20px**.
-  - **SPA Navigation**: Detects `popstate` and polls URL pathname every **500ms** to re-route cleaners when the user navigates between News Feed, Groups, Marketplace, and Watch.
+- **Event Wake-Ups & Background Pause**:
+  - **Scroll Listener**: Wakes the scheduler immediately if user scrolls vertically by more than **20px** (skipping timer reschedules while already in `50ms` mode).
+  - **SPA Navigation**: Detects `popstate` and polls URL changes every **500ms** (deduplicated via `VARS.prevURL`) to re-route cleaners via `createFeedCleaners().runActiveCleaner()` when navigating between News Feed, Groups, Marketplace, and Watch.
+  - **Visibility Change**: Pauses pending timeout and URL polling timers while `document.hidden` is `true`, and resumes cleanly when the tab returns to the foreground.
 
 ### 3.3 Dirty Checking Heuristic (`src/modules/dirty-checker/dirty-checker.js`)
 Before running expensive query selectors or TreeWalkers across the DOM:
@@ -192,7 +193,8 @@ User Action / Defaults -> idb-keyval (IndexedDB: 'fb_clean_my_feeds')
 
 ## 6. Build & Packaging Architecture
 
+- **Source Directory**: `src/` contains the active project codebase.
 - **Toolchain**: [Bun](https://bun.sh) runtime with `scripts/build.js`.
-- **Target**: `dist/fb-clean-my-feeds.user.js` (287 KB unminified bundle).
+- **Target**: `dist/fb-clean-my-feeds.user.js` (~292 KB bundle).
 - **Banner Injection**: Extracts userscript metadata directly from `package.json` to generate valid GreasyFork/Tampermonkey headers.
-- **Protected Release Directory**: `greasyfork-release/` is strictly immutable to automated tools and reserved exclusively for manual repository owner publication.
+- **Legacy & Protected Directories**: `greasyfork-release/` and `uBO-sponsored-filter/` are legacy codebases excluded from and unsupported by the build pipeline. `greasyfork-release/` is strictly immutable to automated tools and reserved exclusively for manual repository owner publication.

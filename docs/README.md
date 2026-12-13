@@ -7,9 +7,11 @@
 - Runtime Target: Facebook Web (`facebook.com`, `web.facebook.com`)
 - Source Language: Modern JavaScript (ES modules)
 - Bundler / Toolchain: Bun (`bun.build`) + Terser
-- Test Runner: Bun Test (`bun test`, 25 test files, 201 tests, 1,469 assertions)
+- Test Runner: Bun Test (`bun test`, 25 test files, 225 tests, 1,543 assertions)
 - Storage Backend: IndexedDB via `idb-keyval` with `localStorage` fallback
+- Source Directory: `src/` (active codebase)
 - Distribution Target: `dist/fb-clean-my-feeds.user.js`
+- Legacy Directories: `greasyfork-release/` and `uBO-sponsored-filter/` (not supported by the build pipeline)
 - Upstream Fork Origin: `zbluebugz/facebook-clean-my-feeds` (forked due to upstream inactivity)
 
 ---
