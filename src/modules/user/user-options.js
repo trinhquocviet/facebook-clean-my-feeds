@@ -76,10 +76,8 @@ export async function getUserOptions(ctx) {
     await saveOptionsToStorage(DBVARS, VARS.Options, log, VARS.Options.VERBOSITY_DEBUG);
   }
 
-  // 6. Compile active filter arrays
   VARS.Filters = compileFilterRules(VARS.Options, VARS.SEP);
-
-  // 7. Mark options as ready
+  VARS.optionsVersion = (VARS.optionsVersion || 0) + 1;
   VARS.optionsReady = true;
 
   return VARS.Options;

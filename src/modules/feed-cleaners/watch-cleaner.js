@@ -1,17 +1,6 @@
-/**
- * Watch / Videos Feed Cleaner Module
- * Part of FB - Clean My Feeds
- *
- * Implements the mopping pipeline for Facebook Watch & Videos feeds:
- * handles video queries, search videos, Live video detection,
- * Instagram video detection, duplicate video detection,
- * sponsored block hiding, GIF pausing, and open in new tab links.
- *
- * @module modules/feed-cleaners/watch-cleaner
- */
-
-import { countDescendants } from '@/utils/index.js';
-import { mainColumnAtt, postPropDS } from '@/constants/index.js';
+import { hasAtLeastDescendants } from '@/utils/index.js';
+import { postPropDS } from '@/constants/index.js';
+import { stampContainerClean } from '@/modules/dirty-checker/index.js';
 import {
   doLightDusting,
   isSponsored,
@@ -25,36 +14,14 @@ import {
   swatTheMosquitos,
   scrubInfoBoxes
 } from '@/modules/detection/index.js';
+import {
+  buildCleanerOptionsSignature,
+  isSettledPostUnchanged,
+  recordSettledPost
+} from './post-cache.js';
 
-/**
- * Mops up and purges unwanted content from Facebook Watch / Videos Feeds.
- *
- * ## Video Feed Variations (`VARS.vfType`)
- * 1. **`videos`**: Main Facebook Watch stream (`:scope > div > div:not([class]) > div`).
- * 2. **`search`**: Video search results feed (`div[role="feed"] > div[role="article"]`).
- * 3. **`item`**: Dedicated single video page watch feed (`div[id="watch_feed"] > ...`).
- *
- * ## Processing Details
- * - **Placeholder Skip**: Posts with fewer than 3 descendants (`countDescendants(post) < 3`)
- *   are skipped as incomplete or skeleton loader elements.
- * - **Link Rewriting**: Calls `vf_setPostLinkToOpenInNewTab` so clicking video posts opens in a new tab.
- * - **Deduplication**: `vf_hideDuplicateVideos` detects when Facebook displays identical videos
- *   multiple times in the same session, hiding duplicates and keeping the first instance.
- * - **Live & Instagram Filters**: Hides live video streams and cross-posted Instagram videos.
- * - **Sponsored Block Scrubbing**: Removes secondary sponsored suggestions ("Watch more videos by...")
- *   tethered beneath video player containers.
- *
- * @param {Object} context - Standard runtime context
- * @param {Object} context.VARS - Application state
- * @param {Object} context.KeyWords - Localized keywords
- * @param {Object} context.postObscurer - Obscurer methods (vf_hidePost, hideBlock, etc.)
- * @param {Function} [context.isTheHouseDirty] - Dirty check function
- * @param {Function} [context.vf_isTheHouseDirty] - Videos feed dirty check function
- * @param {Object} context.masterKeyWords - Keyword master dictionary
- * @param {string} [context.log=''] - Log prefix
- * @param {Document} [context.doc=document] - DOM document
- * @param {Window} [context.windowObj=window] - Browser window
- */
+const scannedWatchPostsCache = new WeakMap();
+
 export function mopUpTheWatchVideosFeed({
   VARS,
   KeyWords,
@@ -83,7 +50,6 @@ export function mopUpTheWatchVideosFeed({
     let query;
     let queryBlocks;
 
-    // Route selectors by feed layout type
     if (VARS.vfType === 'videos') {
       query = ':scope > div > div:not([class]) > div';
       queryBlocks = ':scope > div > div > div > div > div:nth-of-type(2) > div';
@@ -99,23 +65,38 @@ export function mopUpTheWatchVideosFeed({
 
     if (VARS.vfType !== 'search') {
       const posts = container.querySelectorAll(query);
-      for (const post of posts) {
-        // Skip skeleton placeholder cards
-        if (countDescendants(post) < 3) {
+      const seenVideoIds = VARS.Options?.VF_DUPLICATE_VIDEOS ? new Set() : null;
+      const maxLoop = VARS?.scanCountMaxLoop ?? 10;
+      const optionsSig = posts.length > 0 ? buildCleanerOptionsSignature(VARS) : '';
+
+      for (let i = 0; i < posts.length; i++) {
+        const post = posts[i];
+        if (!hasAtLeastDescendants(post, 3)) {
+          continue;
+        }
+
+        const settled = isSettledPostUnchanged(scannedWatchPostsCache, post, optionsSig, maxLoop);
+        if (settled.unchanged) {
+          if (seenVideoIds) {
+            vf_hideDuplicateVideos(post, vf_hidePost, KeyWords, log, seenVideoIds);
+          }
           continue;
         }
 
         let hideReason = '';
+        let postMutated = false;
 
-        // Rewrite permalink anchor to open in new tab
         if (VARS.vfType === 'videos' && post[postPropDS] === undefined) {
           vf_setPostLinkToOpenInNewTab(post, doc);
+          postMutated = true;
         }
 
         if (nf_isPostAlreadyHidden(post)) {
           hideReason = 'hidden';
         } else {
-          doLightDusting(post, VARS);
+          if (doLightDusting(post, VARS) > 0) {
+            postMutated = true;
+          }
 
           if (hideReason === '' && VARS.Options?.VF_SPONSORED && isSponsored(post, VARS, doc)) {
             hideReason = KeyWords.SPONSORED;
@@ -126,8 +107,8 @@ export function mopUpTheWatchVideosFeed({
           if (hideReason === '' && VARS.Options?.VF_INSTAGRAM) {
             hideReason = vf_isInstagram(post, KeyWords);
           }
-          if (hideReason === '' && VARS.Options?.VF_DUPLICATE_VIDEOS) {
-            vf_hideDuplicateVideos(post, query, vf_hidePost, KeyWords, log, doc);
+          if (hideReason === '' && seenVideoIds) {
+            vf_hideDuplicateVideos(post, vf_hidePost, KeyWords, log, seenVideoIds);
             if (nf_isPostAlreadyHidden(post)) {
               hideReason = 'hidden';
             }
@@ -144,46 +125,55 @@ export function mopUpTheWatchVideosFeed({
         } else {
           if (VARS.Options?.VF_ANIMATED_GIFS_PAUSE) {
             swatTheMosquitos(post, windowObj);
+            postMutated = true;
           }
           if (VARS.hideAnInfoBox) {
             scrubInfoBoxes(post, VARS, KeyWords, masterKeyWords, hideBlock);
+            postMutated = true;
           }
-          // Remove sponsored ad box attached underneath the video player
           vf_scrubSponsoredBlock(post, KeyWords, hideBlock);
+          recordSettledPost(scannedWatchPostsCache, post, optionsSig, maxLoop, postMutated ? null : settled.snapshot);
         }
 
-        vf_hideSponsoredBlock(post, query, queryBlocks, VARS, log);
+        vf_hideSponsoredBlock(post, queryBlocks, VARS, log);
       }
     } else {
-      // Search videos results feed
-      const posts = doc.querySelectorAll(query);
-      for (const post of posts) {
+      const posts = container.querySelectorAll(query);
+      const optionsSig = posts.length > 0 ? buildCleanerOptionsSignature(VARS) : '';
+      for (let i = 0; i < posts.length; i++) {
+        const post = posts[i];
+        const settled = isSettledPostUnchanged(scannedWatchPostsCache, post, optionsSig);
+        if (settled.unchanged) {
+          continue;
+        }
         let hideReason = '';
 
         if (nf_isPostAlreadyHidden(post)) {
           hideReason = 'hidden';
-        } else {
-          if (VARS.Options?.VF_BLOCKED_ENABLED || VARS.Options?.GLOBAL_BLOCKED_ENABLED) {
-            hideReason = vf_isBlockedText(post, queryBlocks, VARS, doc);
-          }
+        } else if (VARS.Options?.VF_BLOCKED_ENABLED || VARS.Options?.GLOBAL_BLOCKED_ENABLED) {
+          hideReason = vf_isBlockedText(post, queryBlocks, VARS, doc);
         }
 
         if (hideReason.length > 0) {
           if (hideReason !== 'hidden') {
             vf_hidePost(post, hideReason);
           }
+        } else {
+          recordSettledPost(scannedWatchPostsCache, post, optionsSig, 0, settled.snapshot);
         }
       }
     }
 
-    container.setAttribute(mainColumnAtt, container.innerHTML.length.toString());
+    if (mainColumn) {
+      stampContainerClean(mainColumn);
+    }
+    if (elDialog) {
+      stampContainerClean(elDialog);
+    }
     VARS.noChangeCounter = 0;
   }
 
-  // Handle active media modal dialog
-  if (elDialog) {
-    if (VARS.Options?.NF_ANIMATED_GIFS_PAUSE) {
-      swatTheMosquitos(elDialog, windowObj);
-    }
+  if (elDialog && VARS.Options?.VF_ANIMATED_GIFS_PAUSE) {
+    swatTheMosquitos(elDialog, windowObj);
   }
 }

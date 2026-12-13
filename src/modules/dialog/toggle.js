@@ -1,9 +1,5 @@
-/**
- * Dialog Toggle, Section State, and Interaction Module
- * Part of FB - Clean My Feeds
- */
-
 import { LOGO_HTML } from '@/constants/index.js';
+import { resolveButtonPosition } from '@/utils/index.js';
 
 const SURFACE_MAP = [
   [/^\/marketplace/, 'MP'],
@@ -11,10 +7,6 @@ const SURFACE_MAP = [
   [/^\/groups/, 'GF'],
 ];
 
-/**
- * Determines which section should default to open based on the current Facebook URL.
- * @returns {string} Section key ('NF' | 'GF' | 'VF' | 'MP')
- */
 export function defaultOpenKey() {
   const path = (typeof location !== 'undefined' && location.pathname) ? location.pathname : '/';
   for (const [re, key] of SURFACE_MAP) {
@@ -23,10 +15,6 @@ export function defaultOpenKey() {
   return 'NF';
 }
 
-/**
- * Applies the Enabled → dependent-controls gate inside one .cmf-filter panel.
- * @param {HTMLElement} panel - The .cmf-filter container element
- */
 export function applyFilterGate(panel) {
   if (!panel) return;
   const toggle = panel.querySelector('[data-cmf-filter-toggle]');
@@ -42,19 +30,11 @@ export function applyFilterGate(panel) {
   });
 }
 
-/**
- * Re-applies every filter gate in the dialog. Safe to call repeatedly.
- * @param {HTMLElement} [root] - Optional root element (defaults to #fbcmf)
- */
 export function refreshFilterGates(root = (typeof document !== 'undefined' ? document.getElementById('fbcmf') : null)) {
   if (!root) return;
   root.querySelectorAll('.cmf-filter').forEach(applyFilterGate);
 }
 
-/**
- * Wires sections, default open state, and filter gates. Idempotent.
- * @param {Object} [ctx] - Context object
- */
 export function bindSectionEvents(ctx) {
   const root = typeof document !== 'undefined' ? document.getElementById('fbcmf') : null;
   if (!root) return;
@@ -76,10 +56,6 @@ export function bindSectionEvents(ctx) {
   refreshFilterGates(root);
 }
 
-/**
- * Binds Escape key close and Tab focus trap for the dialog.
- * @param {Object} [ctx] - Context object
- */
 export function bindDialogKeys(ctx) {
   if (typeof document === 'undefined') return;
   const { VARS, toggleDialog } = ctx || {};
@@ -127,28 +103,17 @@ export function bindDialogKeys(ctx) {
   }, false);
 }
 
-/** Back-compat alias for addLegendEvents */
-export const addLegendEvents = bindSectionEvents;
-
-/**
- * Creates and appends the floating toggle button to document body
- * @param {Object} ctx - Context object
- */
 export function createToggleButton(ctx) {
   const { VARS, KeyWords, toggleDialog, masterKeyWords } = ctx;
-  let btn = document.createElement('button');
+  const btn = document.createElement('button');
   btn.innerHTML = VARS?.logoHTML || LOGO_HTML;
   btn.id = 'fbcmfToggle';
   btn.title = KeyWords.DLG_TITLE;
   btn.className = 'fb-cmf-toggle fb-cmf-icon';
 
-  const posMap = { '0': 'bottom-left', '1': 'top-right', '2': 'disabled' };
-  const cmfBtnLocation = (VARS?.Options?.CMF_BTN_OPTION ?? masterKeyWords?.defaults?.CMF_BTN_OPTION ?? '0').toString();
-  const posValue = posMap[cmfBtnLocation] || 'bottom-left';
-  if (typeof btn.setAttribute === 'function') {
-    btn.setAttribute('data-cmf-pos', posValue);
-  }
-  if (typeof document !== 'undefined' && document.documentElement && typeof document.documentElement.setAttribute === 'function') {
+  const posValue = resolveButtonPosition(VARS?.Options, masterKeyWords?.defaults);
+  btn.setAttribute('data-cmf-pos', posValue);
+  if (typeof document !== 'undefined' && document.documentElement) {
     document.documentElement.setAttribute('data-cmf-pos', posValue);
   }
 

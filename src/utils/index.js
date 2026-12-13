@@ -1,8 +1,3 @@
-/**
- * Central barrel re-exporting all utility modules.
- * @module utils
- */
-
 export {
   cleanText,
   sanitizeReason,
@@ -21,7 +16,7 @@ export {
 
 export {
   climbUpTheTree,
-  countDescendants,
+  hasAtLeastDescendants,
   querySelectorAllNoChildren,
   hasSizeChanged,
   removeDustyElements
@@ -32,3 +27,8 @@ export {
   objectToCss,
   compileRules
 } from './css-builder.js';
+
+export {
+  BUTTON_POSITIONS,
+  resolveButtonPosition
+} from './position.js';

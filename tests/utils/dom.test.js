@@ -1,7 +1,7 @@
 import { describe, test, expect, beforeEach, afterAll, spyOn } from 'bun:test';
 import {
   climbUpTheTree,
-  countDescendants,
+  hasAtLeastDescendants,
   querySelectorAllNoChildren,
   hasSizeChanged,
   removeDustyElements
@@ -44,16 +44,21 @@ describe('utils/dom', () => {
     });
   });
 
-  describe('countDescendants', () => {
-    test('counts matching descendants via querySelectorAll', () => {
-      dom.setHTML('<section id="box"><div><span>1</span></div><span>2</span><p>ignored</p></section>');
+  describe('hasAtLeastDescendants', () => {
+    test('returns true once threshold of div/span descendants is reached', () => {
+      dom.setHTML('<section id="box"><div><span>1</span></div><p>ignored</p></section>');
       const box = dom.document.getElementById('box');
-      expect(countDescendants(box)).toBe(3);
+      expect(hasAtLeastDescendants(box, 1)).toBe(true);
+      expect(hasAtLeastDescendants(box, 2)).toBe(true);
+      expect(hasAtLeastDescendants(box, 3)).toBe(false);
     });
 
-    test('returns 0 for null or invalid elements', () => {
-      expect(countDescendants(null)).toBe(0);
-      expect(countDescendants({})).toBe(0);
+    test('handles null, empty, and non-positive minCount safely', () => {
+      const empty = dom.document.createElement('div');
+      expect(hasAtLeastDescendants(null, 1)).toBe(false);
+      expect(hasAtLeastDescendants({}, 1)).toBe(false);
+      expect(hasAtLeastDescendants(empty, 0)).toBe(true);
+      expect(hasAtLeastDescendants(empty, 1)).toBe(false);
     });
   });
 

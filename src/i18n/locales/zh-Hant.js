@@ -18,7 +18,6 @@ export default {
   "NF_SHARES": "#次分享",
   "NF_AUTO_REDIR_TO_MOST_RECENT": "自動重定向到「最新」頁面",
   "NF_LIKES_MAXIMUM": "最大按讚數",
-  "GF_PAID_PARTNERSHIP": "付費合作",
   "GF_SUGGESTIONS": "建議/推薦",
   "GF_SHORT_REEL_VIDEO": "Reel/短影片",
   "GF_ANIMATED_GIFS_POSTS": "動態 GIF",
@@ -30,25 +29,6 @@ export default {
   "VF_ANIMATED_GIFS_PAUSE": "暫停 GIF 動畫",
   "PP_ANIMATED_GIFS_POSTS": "動態 GIF",
   "PP_ANIMATED_GIFS_PAUSE": "暫停 GIF 動畫",
-  "NF_BLOCKED_FEED": [
-    "新聞動態消息",
-    "群組動態消息",
-    "影片動態消息"
-  ],
-  "GF_BLOCKED_FEED": [
-    "新聞動態消息",
-    "群組動態消息",
-    "影片動態消息"
-  ],
-  "VF_BLOCKED_FEED": [
-    "新聞動態消息",
-    "群組動態消息",
-    "影片動態消息"
-  ],
-  "MP_BLOCKED_FEED": [
-    "Marketplace 動態消息"
-  ],
-  "PP_BLOCKED_FEED": "",
   "OTHER_INFO_BOX_CORONAVIRUS": "武漢肺炎病毒（資訊框）",
   "OTHER_INFO_BOX_CLIMATE_SCIENCE": "氣候科學（資訊框）",
   "OTHER_INFO_BOX_SUBSCRIBE": "訂閱（資訊框）",
@@ -92,13 +72,7 @@ export default {
   ],
   "CMF_DIALOG_LANGUAGE_LABEL": "清理我的動態框語言",
   "CMF_DIALOG_LANGUAGE": "中文（繁體）",
-  "CMF_DIALOG_LANGUAGE_DEFAULT": "使用網站語言",
   "GM_MENU_SETTINGS": "設置",
-  "CMF_DIALOG_LOCATION": "「清理我的動態消息」對話框的位置",
-  "CMF_DIALOG_OPTION": [
-    "左邊",
-    "右邊"
-  ],
   "DLG_TIPS": "提示",
   "DLG_TIPS_CONTENT": "清除瀏覽器快取會將您的設定重置為預設值。\n\n使用「匯出」和「匯入」按鈕來備份和回復您的自定義設定。",
   "DLG_BUTTONS": [

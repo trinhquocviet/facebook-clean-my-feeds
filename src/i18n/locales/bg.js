@@ -18,7 +18,6 @@ export default {
   "NF_SHARES": "# споделяния",
   "NF_AUTO_REDIR_TO_MOST_RECENT": "Автоматично пренасочване към страницата „Най-нови“",
   "NF_LIKES_MAXIMUM": "Максимален брой Харесвания",
-  "GF_PAID_PARTNERSHIP": "Платено партньорство",
   "GF_SUGGESTIONS": "Предложения / Препоръки",
   "GF_SHORT_REEL_VIDEO": "Рил/късо видео",
   "GF_ANIMATED_GIFS_POSTS": "Анимирани GIF файлове",
@@ -30,25 +29,6 @@ export default {
   "VF_ANIMATED_GIFS_PAUSE": "Пауза на анимирани GIF файлове",
   "PP_ANIMATED_GIFS_POSTS": "Анимирани GIF файлове",
   "PP_ANIMATED_GIFS_PAUSE": "Пауза на анимирани GIF файлове",
-  "NF_BLOCKED_FEED": [
-    "Новинарски поток",
-    "Поток с групи",
-    "Поток с видеа"
-  ],
-  "GF_BLOCKED_FEED": [
-    "Новинарски поток",
-    "Поток с групи",
-    "Поток с видеа"
-  ],
-  "VF_BLOCKED_FEED": [
-    "Новинарски поток",
-    "Поток с групи",
-    "Поток с видеа"
-  ],
-  "MP_BLOCKED_FEED": [
-    "Поток с Marketplace"
-  ],
-  "PP_BLOCKED_FEED": "",
   "OTHER_INFO_BOX_CORONAVIRUS": "Коронавирус (информационна кутия)",
   "OTHER_INFO_BOX_CLIMATE_SCIENCE": "Наука за климата (информационна кутия)",
   "OTHER_INFO_BOX_SUBSCRIBE": "Абонирай се (информационна кутия)",
@@ -92,13 +72,7 @@ export default {
   ],
   "CMF_DIALOG_LANGUAGE_LABEL": "Почистете езика на моето диалогово поле за новини",
   "CMF_DIALOG_LANGUAGE": "Български",
-  "CMF_DIALOG_LANGUAGE_DEFAULT": "Използване на езика на сайта",
   "GM_MENU_SETTINGS": "Настройки",
-  "CMF_DIALOG_LOCATION": "Местоположение на диалоговия прозорец \"Почисти моите емисии\"",
-  "CMF_DIALOG_OPTION": [
-    "лява страна",
-    "дясна страна"
-  ],
   "DLG_TIPS": "Съвети",
   "DLG_TIPS_CONTENT": "Изчистването на кеша на браузъра ще нулира настройките ви до техните стандартни стойности.\n\nИзползвайте бутоните \"Експорт\" и \"Импорт\", за да запазите и възстановите персонализираните си настройки.",
   "DLG_BUTTONS": [

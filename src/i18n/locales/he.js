@@ -18,7 +18,6 @@ export default {
   "NF_SHARES": "# שיתופים",
   "NF_AUTO_REDIR_TO_MOST_RECENT": "הפניה אוטומטית לדף \"האחרון ביותר\"",
   "NF_LIKES_MAXIMUM": "מספר לייקים מקסימלי",
-  "GF_PAID_PARTNERSHIP": "שותפות בתשלום",
   "GF_SUGGESTIONS": "הצעות / המלצות",
   "GF_SHORT_REEL_VIDEO": "סליל/סרטון קצר",
   "GF_ANIMATED_GIFS_POSTS": "קובצי GIF מונפשים",
@@ -30,25 +29,6 @@ export default {
   "VF_ANIMATED_GIFS_PAUSE": "השהה קובצי GIF מונפ",
   "PP_ANIMATED_GIFS_POSTS": "קובצי GIF מונפשים",
   "PP_ANIMATED_GIFS_PAUSE": "השהה קובצי GIF מונפ",
-  "NF_BLOCKED_FEED": [
-    "ניוז פיד",
-    "פיד קבוצות",
-    "צפה בפיד סרטונים"
-  ],
-  "GF_BLOCKED_FEED": [
-    "ניוז פיד",
-    "פיד קבוצות",
-    "צפה בפיד סרטונים"
-  ],
-  "VF_BLOCKED_FEED": [
-    "ניוז פיד",
-    "פיד קבוצות",
-    "צפה בפיד סרטונים"
-  ],
-  "MP_BLOCKED_FEED": [
-    "זירת מסחר"
-  ],
-  "PP_BLOCKED_FEED": "",
   "OTHER_INFO_BOX_CORONAVIRUS": "וירוס קורונה (תיבת מידע)",
   "OTHER_INFO_BOX_CLIMATE_SCIENCE": "מדע האקלים (תיבת מידע)",
   "OTHER_INFO_BOX_SUBSCRIBE": "הירשם (תיבת מידע)",
@@ -92,13 +72,7 @@ export default {
   ],
   "CMF_DIALOG_LANGUAGE_LABEL": "נקה את שפת תיקיית הדיאלוג שלי",
   "CMF_DIALOG_LANGUAGE": "עִבְרִית",
-  "CMF_DIALOG_LANGUAGE_DEFAULT": "השתמש בשפת האתר",
   "GM_MENU_SETTINGS": "ההגדרות",
-  "CMF_DIALOG_LOCATION": "מיקום תיבת הדו-שיח \"נקה את ההזנות שלי\"",
-  "CMF_DIALOG_OPTION": [
-    "צד שמאל",
-    "צד ימין"
-  ],
   "DLG_TIPS": "טיפים",
   "DLG_TIPS_CONTENT": "מחיקת ההיסטורה בדפדפן תנקה את ההגדרות ותחזיר אותם לברירת המחדל.\n\nהשתמש ב\"ייצא\" ו\"ייבא\" כדי לגבות ולהחזיר את ההגדרות שלך",
   "DLG_BUTTONS": [

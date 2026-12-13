@@ -1,18 +1,20 @@
-import { describe, it, expect, beforeEach, afterAll } from 'bun:test';
+import { describe, it, expect, beforeEach, afterAll, spyOn } from 'bun:test';
 import {
   nf_isSuggested,
   nf_isPeopleYouMayKnow,
   nf_isPaidPartnership,
   nf_isShortReelVideo,
   nf_postExceedsLikeCount,
-  nf_isUnjoinedGroupPost
+  nf_isUnjoinedGroupPost,
+  nf_isFollow
 } from '@/modules/detection/rules/news-feed.js';
 import {
   gf_isShortReelVideo
 } from '@/modules/detection/rules/groups.js';
 import {
   vf_isVideoLive,
-  vf_isInstagram
+  vf_isInstagram,
+  vf_hideDuplicateVideos
 } from '@/modules/detection/rules/videos.js';
 import { createSharedDom } from '../shared/happy-dom.js';
 
@@ -117,6 +119,19 @@ describe('modules/detection/rules', () => {
       expect(nf_isUnjoinedGroupPost(root.querySelector('.post'))).toBe(true);
     });
 
+    it('nf_isFollow short-circuits without querySelectorAll when post has no h4', () => {
+      const root = dom.setHTML('<div class="post"><div><span>No header</span></div></div>');
+      const post = root.querySelector('.post');
+      const qsaSpy = spyOn(post, 'querySelectorAll');
+
+      try {
+        expect(nf_isFollow(post, { NF_FOLLOW: 'Follow' })).toBe('');
+        expect(qsaSpy).not.toHaveBeenCalled();
+      } finally {
+        qsaSpy.mockRestore();
+      }
+    });
+
     describe('nf_isSuggested', () => {
       it('returns reason when suggestion query matches text not starting with number', () => {
         const root = dom.setHTML(buildSuggestedPostHTML('Suggested for you'));
@@ -172,6 +187,28 @@ describe('modules/detection/rules', () => {
         </div>
       `);
       expect(vf_isInstagram(root.querySelector('.post'), KeyWords)).toBe(KeyWords.VF_INSTAGRAM);
+    });
+
+    it('vf_hideDuplicateVideos deduplicates in O(1) when seenVideoIds Set is provided', () => {
+      dom.setHTML(`
+        <div class="post" id="p1"><div><span><a href="https://www.facebook.com/watch/?v=999&ref=feed">V1</a></span></div></div>
+        <div class="post" id="p2"><div><span><a href="https://www.facebook.com/watch/?v=999&ref=feed">V2</a></span></div></div>
+      `);
+      const p1 = dom.document.getElementById('p1');
+      const p2 = dom.document.getElementById('p2');
+      const hidden = [];
+      const seen = new Set();
+      const qsaSpy = spyOn(dom.document, 'querySelectorAll');
+
+      try {
+        vf_hideDuplicateVideos(p1, (el, r) => hidden.push({ el, r }), { VF_DUPLICATE_VIDEOS: 'Dup' }, '', seen);
+        vf_hideDuplicateVideos(p2, (el, r) => hidden.push({ el, r }), { VF_DUPLICATE_VIDEOS: 'Dup' }, '', seen);
+        expect(hidden.length).toBe(1);
+        expect(hidden[0].el).toBe(p2);
+        expect(qsaSpy).not.toHaveBeenCalled();
+      } finally {
+        qsaSpy.mockRestore();
+      }
     });
   });
 });

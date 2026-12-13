@@ -18,7 +18,6 @@ export default {
   "NF_SHARES": "# jakoa",
   "NF_AUTO_REDIR_TO_MOST_RECENT": "Automaattinen uudelleenohjaus \"Uusin\"-sivulle",
   "NF_LIKES_MAXIMUM": "Maksimimäärä tykkäyksiä",
-  "GF_PAID_PARTNERSHIP": "Maksettu kumppanuus",
   "GF_SUGGESTIONS": "Ehdotuksia / Suosituksia",
   "GF_SHORT_REEL_VIDEO": "Keloja ja lyhyitä videoita",
   "GF_ANIMATED_GIFS_POSTS": "Animoidut GIF-kuvat",
@@ -30,25 +29,6 @@ export default {
   "VF_ANIMATED_GIFS_PAUSE": "Pysäytä animoidut GIF-kuvat",
   "PP_ANIMATED_GIFS_POSTS": "Animoidut GIF-kuvat",
   "PP_ANIMATED_GIFS_PAUSE": "Pysäytä animoidut GIF-kuvat",
-  "NF_BLOCKED_FEED": [
-    "Uutissyöte",
-    "Ryhmäsyöte",
-    "Videosyöte"
-  ],
-  "GF_BLOCKED_FEED": [
-    "Uutissyöte",
-    "Ryhmäsyöte",
-    "Videosyöte"
-  ],
-  "VF_BLOCKED_FEED": [
-    "Uutissyöte",
-    "Ryhmäsyöte",
-    "Videosyöte"
-  ],
-  "MP_BLOCKED_FEED": [
-    "Marketplace-syöte"
-  ],
-  "PP_BLOCKED_FEED": "",
   "OTHER_INFO_BOX_CORONAVIRUS": "Koronavirus (tietolaatikko)",
   "OTHER_INFO_BOX_CLIMATE_SCIENCE": "Ilmastotiede (tietolaatikko)",
   "OTHER_INFO_BOX_SUBSCRIBE": "Rekisteröidy (tietolaatikko)",
@@ -92,13 +72,7 @@ export default {
   ],
   "CMF_DIALOG_LANGUAGE_LABEL": "Puhdista syötteideni keskusteluruudun kieli",
   "CMF_DIALOG_LANGUAGE": "Suomi",
-  "CMF_DIALOG_LANGUAGE_DEFAULT": "Käytä sivuston kieltä",
   "GM_MENU_SETTINGS": "Asetukset",
-  "CMF_DIALOG_LOCATION": "Puhdista syötteeni -valintaikkunan sijainti",
-  "CMF_DIALOG_OPTION": [
-    "vasen puoli",
-    "oikea puoli"
-  ],
   "DLG_TIPS": "Vinkkejä",
   "DLG_TIPS_CONTENT": "Selaimen välimuistin tyhjentäminen palauttaa asetuksesi oletusarvoihinsa.\n\nKäytä \"Vie\"- ja \"Tuo\"-painikkeita varmuuskopioidaksesi ja palauttaaksesi mukautetut asetukset.",
   "DLG_BUTTONS": [

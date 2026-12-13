@@ -53,6 +53,7 @@ describe('modules/user/defaults', () => {
       // Verbosity
       expect(options.VERBOSITY_LEVEL).toBe('1');
       expect(options.VERBOSITY_DEBUG).toBe(false);
+      expect(options.DLG_VERBOSITY).toBeUndefined();
     });
 
     it('preserves existing options and marks changed as false when all keys present', () => {
@@ -81,6 +82,25 @@ describe('modules/user/defaults', () => {
       expect(options.VERBOSITY_LEVEL).toBe('2');
       expect(options.VERBOSITY_DEBUG).toBe(true);
       expect(options.NF_BLOCKED_TEXT).toBe('spam');
+      expect(options.DLG_VERBOSITY).toBeUndefined();
+    });
+
+    it('prunes obsolete keys and marks changed as true when present', () => {
+      const base = applyDefaultOptions({}, masterKeyWords.defaults).options;
+      const withObsolete = {
+        ...base,
+        CMF_DIALOG_OPTION: '1',
+        GF_PAID_PARTNERSHIP: true,
+      };
+
+      const { options, changed } = applyDefaultOptions(withObsolete, masterKeyWords.defaults);
+
+      expect(changed).toBe(true);
+      expect(options.CMF_DIALOG_OPTION).toBeUndefined();
+      expect(options.GF_PAID_PARTNERSHIP).toBeUndefined();
+
+      const rerun = applyDefaultOptions(options, masterKeyWords.defaults);
+      expect(rerun.changed).toBe(false);
     });
 
     it('detects when OTHER_INFO_* flags are enabled and sets hideAnInfoBox to true', () => {

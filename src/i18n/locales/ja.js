@@ -18,7 +18,6 @@ export default {
   "NF_SHARES": "シェア#件",
   "NF_AUTO_REDIR_TO_MOST_RECENT": "「最新」ページに自動リダイレクト",
   "NF_LIKES_MAXIMUM": "「いいね！」の最大数",
-  "GF_PAID_PARTNERSHIP": "有償パートナーシップ",
   "GF_SUGGESTIONS": "提案/推奨事項",
   "GF_SHORT_REEL_VIDEO": "リールとショートビデオ",
   "GF_ANIMATED_GIFS_POSTS": "アニメーション GIF",
@@ -30,25 +29,6 @@ export default {
   "VF_ANIMATED_GIFS_PAUSE": "アニメーション GIF を一時停止する",
   "PP_ANIMATED_GIFS_POSTS": "アニメーション GIF",
   "PP_ANIMATED_GIFS_PAUSE": "アニメーション GIF を一時停止する",
-  "NF_BLOCKED_FEED": [
-    "ニュースフィード",
-    "グループ フィード",
-    "動画フィード"
-  ],
-  "GF_BLOCKED_FEED": [
-    "ニュースフィード",
-    "グループ フィード",
-    "動画フィード"
-  ],
-  "VF_BLOCKED_FEED": [
-    "ニュースフィード",
-    "グループ フィード",
-    "動画フィード"
-  ],
-  "MP_BLOCKED_FEED": [
-    "マーケットプレイス フィード"
-  ],
-  "PP_BLOCKED_FEED": "",
   "OTHER_INFO_BOX_CORONAVIRUS": "コロナウイルス（インフォメーションボックス）",
   "OTHER_INFO_BOX_CLIMATE_SCIENCE": "気候科学（情報ボックス）",
   "OTHER_INFO_BOX_SUBSCRIBE": "購読する（情報ボックス）",
@@ -92,13 +72,7 @@ export default {
   ],
   "CMF_DIALOG_LANGUAGE_LABEL": "フィードのダイアログボックス言語をクリーンアップ",
   "CMF_DIALOG_LANGUAGE": "日本語",
-  "CMF_DIALOG_LANGUAGE_DEFAULT": "サイトの言語を使用",
   "GM_MENU_SETTINGS": "設定",
-  "CMF_DIALOG_LOCATION": "[フィードの消去] ダイアログ ボックスの配置",
-  "CMF_DIALOG_OPTION": [
-    "左側",
-    "右側"
-  ],
   "DLG_TIPS": "ヒント",
   "DLG_TIPS_CONTENT": "ブラウザのキャッシュをクリアすると、設定がデフォルト値にリセットされます。\n\n[エクスポート] および [インポート] ボタンを使用して、カスタマイズした設定をバックアップおよび復元します。",
   "DLG_BUTTONS": [

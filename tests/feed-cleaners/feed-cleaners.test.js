@@ -4,11 +4,12 @@ import {
   mopUpTheGroupsFeed,
   mopUpTheSearchFeed,
   mopUpTheProfilePage,
+  mopUpTheReelFeed,
   mp_hideBox,
   mp_stopTrackingDirtIntoMyHouse,
   createFeedCleaners
 } from '@/modules/feed-cleaners/index.js';
-import { postAtt } from '@/constants/index.js';
+import { mainColumnAtt, postAtt, postPropDS } from '@/constants/index.js';
 import { createSharedDom } from '../shared/happy-dom.js';
 
 describe('modules/feed-cleaners', () => {
@@ -108,6 +109,72 @@ describe('modules/feed-cleaners', () => {
       expect(hiddenPost).toBe(post);
       expect(hiddenReason).toBe('People You May Know');
     });
+
+    it('skips re-scanning settled unchanged surviving posts and invalidates on DOM mutation', () => {
+      dom.setHTML(`
+        <div role="main">
+          <div role="feed">
+            <h3 dir="auto">News Feed</h3>
+            <div>
+              <div data-pagelet="FeedUnit_1">
+                <div><div><div><div id="clean-post"><p>Friend update</p></div></div></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `);
+      const mainColumn = dom.document.querySelector('div[role="main"]');
+      const post = dom.document.getElementById('clean-post');
+      post[postPropDS] = 10;
+
+      let checkCount = 0;
+      const runPass = () => mopUpTheNewsFeed({
+        VARS: { ...VARS, scanCountMaxLoop: 10 },
+        KeyWords,
+        isTheHouseDirty: () => [mainColumn, null],
+        postObscurer: {
+          nf_isPostAlreadyHidden: () => {
+            checkCount++;
+            return false;
+          },
+          nf_hidePost: () => {},
+          hideFeature: () => {},
+          hideBlock: () => {}
+        },
+        doc: dom.document
+      });
+
+      runPass();
+      expect(checkCount).toBe(1);
+
+      runPass();
+      expect(checkCount).toBe(1);
+
+      const extra = dom.document.createElement('span');
+      extra.textContent = 'New comment';
+      post.appendChild(extra);
+
+      runPass();
+      expect(checkCount).toBe(2);
+    });
+  });
+
+  describe('mopUpTheReelFeed', () => {
+    it('skips DOM query when document is hidden and clears timer when isRF is false', () => {
+      const fakeDoc = {
+        hidden: true,
+        querySelectorAll: () => {
+          throw new Error('should not query while hidden');
+        }
+      };
+
+      mopUpTheReelFeed('router', VARS, fakeDoc);
+      expect(VARS.isRF_InTimeoutMode).toBe(true);
+
+      VARS.isRF = false;
+      mopUpTheReelFeed('router', VARS, fakeDoc);
+      expect(VARS.isRF_InTimeoutMode).toBe(false);
+    });
   });
 
   describe('mopUpTheGroupsFeed', () => {
@@ -176,6 +243,91 @@ describe('modules/feed-cleaners', () => {
         }
       });
       expect(houseDirtyCalled).toBe(false);
+    });
+  });
+
+  describe('mopUpTheSearchFeed', () => {
+    it('refreshes getPostBlocks cache across passes when a search post lazily adds new blocks', () => {
+      dom.setHTML(`
+        <div role="main">
+          <div role="feed">
+            <div>
+              <div class="search-post">
+                <div aria-posinset="1">
+                  <div><div><div><div><div><div><div>
+                    <div id="blk-parent">
+                      <div><div><span>Header</span></div></div>
+                      <div><div><span>Safe text</span></div></div>
+                    </div>
+                  </div></div></div></div></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `);
+      const mainCol = dom.document.querySelector('div[role="main"]');
+      const post = dom.document.querySelector('.search-post');
+      const blkParent = dom.document.getElementById('blk-parent');
+      VARS.Options.NF_BLOCKED_ENABLED = true;
+      VARS.Options.NF_BLOCKED_RE = false;
+      VARS.Filters = { NF_BLOCKED_TEXT_LC: ['scam'] };
+
+      const hidden = [];
+      const runPass = () => mopUpTheSearchFeed({
+        VARS,
+        KeyWords,
+        sf_isTheHouseDirty: () => mainCol,
+        postObscurer: {
+          nf_isPostAlreadyHidden: () => false,
+          nf_hidePost: (el, reason) => hidden.push({ el, reason }),
+          hideBlock: () => {}
+        },
+        doc: dom.document
+      });
+
+      runPass();
+      expect(hidden.length).toBe(0);
+
+      const newBlk = dom.document.createElement('div');
+      newBlk.innerHTML = '<div><span>Total scam offer</span></div>';
+      blkParent.appendChild(newBlk);
+
+      runPass();
+      expect(hidden.length).toBe(1);
+      expect(hidden[0].el).toBe(post);
+      expect(hidden[0].reason).toBe('scam');
+    });
+  });
+
+  describe('mopUpTheWatchVideosFeed', () => {
+    it('stamps both mainColumn and elDialog clean when dialog is open and uses VF_ANIMATED_GIFS_PAUSE', () => {
+      dom.setHTML('<div id="main-col"></div><div id="dlg"></div>');
+      const mainCol = dom.document.getElementById('main-col');
+      const dlg = dom.document.getElementById('dlg');
+      VARS.vfType = 'videos';
+      VARS.Options.VF_ANIMATED_GIFS_PAUSE = true;
+      VARS.Options.NF_ANIMATED_GIFS_PAUSE = false;
+
+      const cleaners = createFeedCleaners({
+        VARS,
+        getKeyWords: () => KeyWords,
+        masterKeyWords: {},
+        postObscurer: {
+          nf_isPostAlreadyHidden: () => false,
+          vf_hidePost: () => {},
+          hideBlock: () => {}
+        },
+        dirtyChecker: {
+          vf_isTheHouseDirty: () => [mainCol, dlg]
+        },
+        doc: dom.document,
+        windowObj: dom.window
+      });
+
+      cleaners.mopUpTheWatchVideosFeed();
+      expect(mainCol.hasAttribute(mainColumnAtt)).toBe(true);
+      expect(dlg.hasAttribute(mainColumnAtt)).toBe(true);
     });
   });
 

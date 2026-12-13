@@ -1,8 +1,3 @@
-/**
- * Detection Module Barrel Export
- * @module modules/detection
- */
-
 export * from './scanner.js';
 export * from './post-collector.js';
 export * from './sponsored.js';

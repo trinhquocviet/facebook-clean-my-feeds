@@ -18,7 +18,6 @@ export default {
   "NF_SHARES": "# Paylaşım",
   "NF_AUTO_REDIR_TO_MOST_RECENT": "\"En Son\" sayfasına otomatik yönlendirme",
   "NF_LIKES_MAXIMUM": "Maksimum Beğeni sayısı",
-  "GF_PAID_PARTNERSHIP": "ücretli ortaklık",
   "GF_SUGGESTIONS": "Öneriler",
   "GF_SHORT_REEL_VIDEO": "makara/kısa video",
   "GF_ANIMATED_GIFS_POSTS": "Animasyonlu GIF'ler",
@@ -30,25 +29,6 @@ export default {
   "VF_ANIMATED_GIFS_PAUSE": "Hareketli GIF'leri duraklat",
   "PP_ANIMATED_GIFS_POSTS": "Animasyonlu GIF'ler",
   "PP_ANIMATED_GIFS_PAUSE": "Hareketli GIF'leri duraklat",
-  "NF_BLOCKED_FEED": [
-    "Haber akışı",
-    "Gruplar Feed'i",
-    "Video Beslemelerini İzle"
-  ],
-  "GF_BLOCKED_FEED": [
-    "Haber akışı",
-    "Gruplar Feed'i",
-    "Video Beslemelerini İzle"
-  ],
-  "VF_BLOCKED_FEED": [
-    "Haber akışı",
-    "Gruplar Feed'i",
-    "Video Beslemelerini İzle"
-  ],
-  "MP_BLOCKED_FEED": [
-    "Pazar Yeri Feed'i"
-  ],
-  "PP_BLOCKED_FEED": "",
   "OTHER_INFO_BOX_CORONAVIRUS": "Koronavirüs (bilgi kutusu)",
   "OTHER_INFO_BOX_CLIMATE_SCIENCE": "İklim Bilimi (bilgi kutusu)",
   "OTHER_INFO_BOX_SUBSCRIBE": "Abone ol (bilgi kutusu)",
@@ -92,13 +72,7 @@ export default {
   ],
   "CMF_DIALOG_LANGUAGE_LABEL": "Beslemelerimin iletişim kutusu dilini temizle",
   "CMF_DIALOG_LANGUAGE": "Türkçe",
-  "CMF_DIALOG_LANGUAGE_DEFAULT": "Site dilini kullan",
   "GM_MENU_SETTINGS": "Ayarlar",
-  "CMF_DIALOG_LOCATION": "\"Feed'lerimi temizle\" iletişim kutusunun konumu",
-  "CMF_DIALOG_OPTION": [
-    "sol yan",
-    "sağ yan"
-  ],
   "DLG_TIPS": "Ipuçları",
   "DLG_TIPS_CONTENT": "Tarayıcınızın önbelleğini temizlemek, ayarlarınızı varsayılan değerlerine sıfırlayacaktır. \n\nÖzelleştirilmiş ayarlarınızı yedeklemek ve geri yüklemek için \"Dışa Aktar\" ve \"İçe Aktar\" düğmelerini kullanın.",
   "DLG_BUTTONS": [

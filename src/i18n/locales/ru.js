@@ -18,7 +18,6 @@ export default {
   "NF_SHARES": "# поделились",
   "NF_AUTO_REDIR_TO_MOST_RECENT": "Автоматическое перенаправление на страницу «Самые последние»",
   "NF_LIKES_MAXIMUM": "Максимальное количество «Нравится»",
-  "GF_PAID_PARTNERSHIP": "Платное партнерство",
   "GF_SUGGESTIONS": "Предложения / Рекомендации",
   "GF_SHORT_REEL_VIDEO": "Reel/короткое видео",
   "GF_ANIMATED_GIFS_POSTS": "Анимированные GIF-файлы",
@@ -30,25 +29,6 @@ export default {
   "VF_ANIMATED_GIFS_PAUSE": "Приостановить анимированные GIF",
   "PP_ANIMATED_GIFS_POSTS": "Анимированные GIF-файлы",
   "PP_ANIMATED_GIFS_PAUSE": "Приостановить анимированные GIF",
-  "NF_BLOCKED_FEED": [
-    "Лента новостей",
-    "Лента групп",
-    "Лента видео"
-  ],
-  "GF_BLOCKED_FEED": [
-    "Лента новостей",
-    "Лента групп",
-    "Лента видео"
-  ],
-  "VF_BLOCKED_FEED": [
-    "Лента новостей",
-    "Лента групп",
-    "Лента видео"
-  ],
-  "MP_BLOCKED_FEED": [
-    "Лента Marketplace"
-  ],
-  "PP_BLOCKED_FEED": "",
   "OTHER_INFO_BOX_CORONAVIRUS": "Коронавирус (информационное окно)",
   "OTHER_INFO_BOX_CLIMATE_SCIENCE": "Наука о климате (информационное окно)",
   "OTHER_INFO_BOX_SUBSCRIBE": "Подписаться (информационное окно)",
@@ -92,13 +72,7 @@ export default {
   ],
   "CMF_DIALOG_LANGUAGE_LABEL": "Очистить язык моего диалогового окна с лентами",
   "CMF_DIALOG_LANGUAGE": "Русский",
-  "CMF_DIALOG_LANGUAGE_DEFAULT": "Использовать язык сайта",
   "GM_MENU_SETTINGS": "Настройки",
-  "CMF_DIALOG_LOCATION": "Расположение диалогового окна «Очистить мои ленты»",
-  "CMF_DIALOG_OPTION": [
-    "левая сторона",
-    "правая сторона"
-  ],
   "DLG_TIPS": "Советы",
   "DLG_TIPS_CONTENT": "Очистка кэша браузера сбросит ваши настройки на значения по умолчанию.\n\nИспользуйте кнопки «Экспорт» и «Импорт», чтобы создать резервную копию и восстановить ваши настройки.",
   "DLG_BUTTONS": [

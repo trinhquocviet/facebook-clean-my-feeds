@@ -133,26 +133,41 @@ describe('styles/index', () => {
       const posTopRight = rules.find(r => r.selector.includes('top-right'));
       expect(posTopRight).toBeDefined();
 
-      const dlgRight = rules.find(r => r.selector.includes('data-cmf-dlg="right"'));
+      const dlgRight = rules.find(r => r.selector === 'html[data-cmf-pos="top-right"] .fb-cmf');
       expect(dlgRight).toBeDefined();
+      for (const rule of rules) {
+        expect(rule.selector).not.toContain('data-cmf-dlg');
+      }
     });
 
     test('does not contain dialog transitions or footer button rules', () => {
       const rules = getToggleRules(dummyVars);
-      const dialogTransition = rules.find(r => r.selector === '.fb-cmf');
+      const dialogTransition = rules.find(r => r.selector === '.fb-cmf' && r.styles.includes('transition:'));
       expect(dialogTransition).toBeUndefined();
 
       const footerBtn = rules.find(r => r.selector.includes('.cmf-btn'));
       expect(footerBtn).toBeUndefined();
     });
 
-    test('contains declarative top-right banner offset rule', () => {
+    test('contains declarative top-right banner offset rule keyed on html data-cmf-pos without :has()', () => {
       const rules = getToggleRules(dummyVars);
       const bannerRule = rules.find(r => r.selector.includes('role="banner"') && r.selector.includes('top-right'));
       expect(bannerRule).toBeDefined();
-      expect(bannerRule.selector).toContain(':has(.fb-cmf-toggle[data-cmf-pos="top-right"])');
+      expect(bannerRule.selector).toContain('html[data-cmf-pos="top-right"]');
+      expect(bannerRule.selector).not.toContain(':has(');
       expect(bannerRule.styles).toContain('margin-right: 42px');
     });
+  });
+
+  test('no rule from getPostHideRules, getDialogRules, or getToggleRules uses :has() selector', () => {
+    const allRules = [
+      ...getPostHideRules(dummyVars),
+      ...getDialogRules(dummyVars),
+      ...getToggleRules(dummyVars),
+    ];
+    for (const rule of allRules) {
+      expect(rule.selector).not.toContain(':has(');
+    }
   });
 });
 

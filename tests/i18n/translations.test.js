@@ -28,9 +28,9 @@ describe('i18n Module & Locales', () => {
       }
     });
 
-    it('should include all required baseline keys in English (86 keys)', () => {
+    it('should include all required baseline keys in English (77 keys)', () => {
       const enKeys = Object.keys(translations.en);
-      expect(enKeys.length).toBe(86);
+      expect(enKeys.length).toBe(77);
       expect(translations.en.SPONSORED).toBe('Sponsored');
       expect(translations.en.DLG_TITLE).toBe('Clean my feeds - simplified UI');
       expect(translations.en.LANGUAGE_DIRECTION).toBe('ltr');
@@ -61,6 +61,15 @@ describe('i18n Module & Locales', () => {
         }
         expect(loc.DLG_FB_COLOUR_HINT).toBeUndefined();
         expect(loc.DLG_SEARCH_PLACEHOLDER).toBeUndefined();
+        expect(loc.CMF_DIALOG_LOCATION).toBeUndefined();
+        expect(loc.CMF_DIALOG_OPTION).toBeUndefined();
+        expect(loc.GF_PAID_PARTNERSHIP).toBeUndefined();
+        expect(loc.NF_BLOCKED_FEED).toBeUndefined();
+        expect(loc.GF_BLOCKED_FEED).toBeUndefined();
+        expect(loc.VF_BLOCKED_FEED).toBeUndefined();
+        expect(loc.MP_BLOCKED_FEED).toBeUndefined();
+        expect(loc.PP_BLOCKED_FEED).toBeUndefined();
+        expect(loc.CMF_DIALOG_LANGUAGE_DEFAULT).toBeUndefined();
       }
     });
 
@@ -96,7 +105,7 @@ describe('i18n Module & Locales', () => {
       const fallback = getTranslation('unknown-LANG');
       expect(fallback.SPONSORED).toBe('Sponsored');
       expect(fallback.DLG_TITLE).toBe('Clean my feeds - simplified UI');
-      expect(Object.keys(fallback).length).toBe(86);
+      expect(Object.keys(fallback).length).toBe(77);
 
       const emptyFallback = getTranslation('');
       expect(emptyFallback.SPONSORED).toBe('Sponsored');
@@ -177,7 +186,11 @@ describe('i18n Module & Locales', () => {
       expect(masterKeyWords.defaults).toBe(defaults);
       expect(masterKeyWords.pathInfo).toBe(pathInfo);
       expect(Object.keys(masterKeyWords.translations).length).toBe(23);
-      expect(Object.keys(masterKeyWords.defaults).length).toBe(51);
+      expect(Object.keys(masterKeyWords.defaults).length).toBe(49);
+      expect(defaults.CMF_DIALOG_OPTION).toBeUndefined();
+      expect(defaults.GF_PAID_PARTNERSHIP).toBeUndefined();
+      expect(defaults.DLG_VERBOSITY).toBeUndefined();
+      expect(defaults.VERBOSITY_LEVEL).toBe('1');
     });
 
     it('should maintain defaults values', () => {

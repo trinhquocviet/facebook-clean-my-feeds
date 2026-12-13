@@ -18,7 +18,6 @@ export default {
   "NF_SHARES": "# sdílení",
   "NF_AUTO_REDIR_TO_MOST_RECENT": "Automatické přesměrování na stránku „Nejnovější“",
   "NF_LIKES_MAXIMUM": "Maximální počet hodnocení Líbí se mi",
-  "GF_PAID_PARTNERSHIP": "Placené partnerství",
   "GF_SUGGESTIONS": "Návrhy / Doporučení",
   "GF_SHORT_REEL_VIDEO": "Naviják/krátké video",
   "GF_ANIMATED_GIFS_POSTS": "Animované GIFy",
@@ -30,25 +29,6 @@ export default {
   "VF_ANIMATED_GIFS_PAUSE": "Pozastavit animované GIFy",
   "PP_ANIMATED_GIFS_POSTS": "Animované GIFy",
   "PP_ANIMATED_GIFS_PAUSE": "Pozastavit animované GIFy",
-  "NF_BLOCKED_FEED": [
-    "Informační kanál",
-    "Skupinový kanál",
-    "Video kanál"
-  ],
-  "GF_BLOCKED_FEED": [
-    "Informační kanál",
-    "Skupinový kanál",
-    "Video kanál"
-  ],
-  "VF_BLOCKED_FEED": [
-    "Informační kanál",
-    "Skupinový kanál",
-    "Video kanál"
-  ],
-  "MP_BLOCKED_FEED": [
-    "Marketplace kanál"
-  ],
-  "PP_BLOCKED_FEED": "",
   "OTHER_INFO_BOX_CORONAVIRUS": "Coronavirus (informační box)",
   "OTHER_INFO_BOX_CLIMATE_SCIENCE": "Klimatická věda (informační box)",
   "OTHER_INFO_BOX_SUBSCRIBE": "Odebírat (informační box)",
@@ -92,13 +72,7 @@ export default {
   ],
   "CMF_DIALOG_LANGUAGE_LABEL": "Vyčistit jazyk mého dialogového okna s feedy",
   "CMF_DIALOG_LANGUAGE": "Čeština",
-  "CMF_DIALOG_LANGUAGE_DEFAULT": "Použít jazyk webu",
   "GM_MENU_SETTINGS": "Nastavení",
-  "CMF_DIALOG_LOCATION": "Umístění dialogového okna Vyčistěte mé kanály",
-  "CMF_DIALOG_OPTION": [
-    "levá strana",
-    "pravá strana"
-  ],
   "DLG_TIPS": "Tipy",
   "DLG_TIPS_CONTENT": "Vymazáním mezipaměti prohlížeče obnovíte výchozí hodnoty nastavení.\n\nPomocí tlačítek \"Export\" a \"Import\" zálohujte a obnovte svá přizpůsobená nastavení.",
   "DLG_BUTTONS": [

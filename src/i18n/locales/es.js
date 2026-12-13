@@ -18,7 +18,6 @@ export default {
   "NF_SHARES": "# veces compartida",
   "NF_AUTO_REDIR_TO_MOST_RECENT": "Redirección automática a la página \"Más recientes\"",
   "NF_LIKES_MAXIMUM": "Número máximo de Me gusta",
-  "GF_PAID_PARTNERSHIP": "Colaboración pagada",
   "GF_SUGGESTIONS": "Sugerencias / Recomendaciones",
   "GF_SHORT_REEL_VIDEO": "Reel/video corto",
   "GF_ANIMATED_GIFS_POSTS": "GIF animados",
@@ -30,25 +29,6 @@ export default {
   "VF_ANIMATED_GIFS_PAUSE": "Pausar GIF animados",
   "PP_ANIMATED_GIFS_POSTS": "GIF animados",
   "PP_ANIMATED_GIFS_PAUSE": "Pausar GIF animados",
-  "NF_BLOCKED_FEED": [
-    "Feed de noticias",
-    "Feed de grupos",
-    "Feed de videos"
-  ],
-  "GF_BLOCKED_FEED": [
-    "Feed de noticias",
-    "Feed de grupos",
-    "Feed de videos"
-  ],
-  "VF_BLOCKED_FEED": [
-    "Feed de noticias",
-    "Feed de grupos",
-    "Feed de videos"
-  ],
-  "MP_BLOCKED_FEED": [
-    "Feed de Marketplace"
-  ],
-  "PP_BLOCKED_FEED": "",
   "OTHER_INFO_BOX_CORONAVIRUS": "Coronavirus (cuadro de información)",
   "OTHER_INFO_BOX_CLIMATE_SCIENCE": "Ciencia del clima (cuadro de información)",
   "OTHER_INFO_BOX_SUBSCRIBE": "Suscribir (cuadro de información)",
@@ -92,13 +72,7 @@ export default {
   ],
   "CMF_DIALOG_LANGUAGE_LABEL": "Limpiar el idioma de mi cuadro de diálogo de feeds",
   "CMF_DIALOG_LANGUAGE": "Español",
-  "CMF_DIALOG_LANGUAGE_DEFAULT": "Usar idioma del sitio",
   "GM_MENU_SETTINGS": "Configuración",
-  "CMF_DIALOG_LOCATION": "Ubicación del cuadro de diálogo Limpia mis feeds",
-  "CMF_DIALOG_OPTION": [
-    "lado izquierdo",
-    "lado derecho"
-  ],
   "DLG_TIPS": "Consejos",
   "DLG_TIPS_CONTENT": "Limpiar la memoria caché de su navegador restablecerá la configuración a sus valores predeterminados.\n\nUtilice los botones \"Exportar\" e \"Importar\" para hacer una copia de seguridad y restaurar su configuración personalizada.",
   "DLG_BUTTONS": [

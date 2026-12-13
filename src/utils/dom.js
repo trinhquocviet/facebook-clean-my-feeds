@@ -1,18 +1,5 @@
-/**
- * DOM query, traversal, and mutation observation utilities.
- * @module utils/dom
- */
+const DEFAULT_DESCENDANT_TAGS = new Set(['div', 'span']);
 
-/**
- * Traverses up the DOM hierarchy by a specified number of parent node levels.
- *
- * @param {Node|Element|null} element - Starting DOM element or node.
- * @param {number} [numberOfBranches=1] - Number of parent levels to traverse upwards.
- * @returns {Element|Node|null} Ancestor element, or null if root is exceeded.
- *
- * @example
- * climbUpTheTree(childSpan, 2); // returns grandchild's grandparent
- */
 export function climbUpTheTree(element, numberOfBranches = 1) {
   let current = element;
   let remainingBranches = numberOfBranches;
@@ -25,37 +12,52 @@ export function climbUpTheTree(element, numberOfBranches = 1) {
   return current || null;
 }
 
-/**
- * Counts the number of descendant elements inside a container matching a CSS selector.
- *
- * @param {Element|null} element - The container element to inspect.
- * @param {string} [selector='div, span'] - CSS selector for descendant elements.
- * @returns {number} The count of matching descendant elements.
- *
- * @example
- * countDescendants(postContainer); // returns count of 'div, span'
- */
-export function countDescendants(element, selector = 'div, span') {
-  if (!element || typeof element.querySelectorAll !== 'function') {
-    return 0;
+export function hasAtLeastDescendants(element, minCount, allowedTags = DEFAULT_DESCENDANT_TAGS) {
+  if (!element || typeof element !== 'object') {
+    return false;
   }
-  return element.querySelectorAll(selector).length;
+  if (minCount <= 0) {
+    return 'firstElementChild' in element || 'children' in element;
+  }
+
+  let first = element.firstElementChild;
+  if (!first) {
+    return false;
+  }
+
+  const stack = [first];
+  let count = 0;
+
+  while (stack.length > 0) {
+    let current = stack.pop();
+    while (current) {
+      const tag = current.localName || (current.tagName ? current.tagName.toLowerCase() : '');
+      if (allowedTags.has(tag)) {
+        count++;
+        if (count >= minCount) {
+          return true;
+        }
+      }
+      if (current.firstElementChild) {
+        if (current.nextElementSibling) {
+          stack.push(current.nextElementSibling);
+        }
+        current = current.firstElementChild;
+      } else {
+        current = current.nextElementSibling;
+      }
+    }
+  }
+
+  return false;
 }
 
-/**
- * Queries the DOM for elements that match one or more selectors and have no children (leaf nodes)
- * with textContent length meeting or exceeding minText.
- *
- * @param {ParentNode} [container=document] - Root container to search within.
- * @param {string|string[]} [queries=[]] - CSS selector(s) to query.
- * @param {number} [minText=0] - Minimum textContent length required.
- * @param {boolean} [executeAllQueries=false] - Whether to return all matches or stop at first match.
- * @returns {Element[]} Array of matching leaf DOM elements.
- *
- * @example
- * querySelectorAllNoChildren(post, ['span[dir="auto"]'], 1);
- */
-export function querySelectorAllNoChildren(container = (typeof document !== 'undefined' ? document : null), queries = [], minText = 0, executeAllQueries = false) {
+export function querySelectorAllNoChildren(
+  container = (typeof document !== 'undefined' ? document : null),
+  queries = [],
+  minText = 0,
+  executeAllQueries = false
+) {
   if (!container || typeof container.querySelectorAll !== 'function') {
     return [];
   }
@@ -71,16 +73,22 @@ export function querySelectorAllNoChildren(container = (typeof document !== 'und
 
   if (executeAllQueries) {
     const combinedSelector = queryList.join(',');
-    const elements = Array.from(container.querySelectorAll(combinedSelector));
-    return elements.filter((el) => {
-      return el.children.length === 0 && (el.textContent || '').length >= minText;
-    });
+    const elements = container.querySelectorAll(combinedSelector);
+    const matches = [];
+    for (let i = 0; i < elements.length; i++) {
+      const el = elements[i];
+      if (el.firstElementChild === null && (minText <= 0 || (el.textContent || '').length >= minText)) {
+        matches.push(el);
+      }
+    }
+    return matches;
   }
 
-  for (const query of queryList) {
-    const elements = container.querySelectorAll(query);
-    for (const element of elements) {
-      if (element.children.length === 0 && (element.textContent || '').length >= minText) {
+  for (let i = 0; i < queryList.length; i++) {
+    const elements = container.querySelectorAll(queryList[i]);
+    for (let j = 0; j < elements.length; j++) {
+      const element = elements[j];
+      if (element.firstElementChild === null && (minText <= 0 || (element.textContent || '').length >= minText)) {
         return [element];
       }
     }
@@ -89,20 +97,6 @@ export function querySelectorAllNoChildren(container = (typeof document !== 'und
   return [];
 }
 
-/**
- * Compares two numerical values (typically innerHTML length or element count)
- * to determine if the change exceeds a tolerance threshold.
- * Used to avoid unnecessary DOM reflows and mopping loops caused by minor FB DOM noise.
- *
- * @param {number|string} oldValue - Previous size/length value.
- * @param {number|string} newValue - Current size/length value.
- * @param {number} [tolerance=16] - Minimum difference required to trigger change.
- * @returns {boolean} True if the absolute difference exceeds tolerance.
- *
- * @example
- * hasSizeChanged(1000, 1005); // false (within tolerance 16)
- * hasSizeChanged(1000, 1025); // true (exceeds tolerance 16)
- */
 export function hasSizeChanged(oldValue, newValue, tolerance = 16) {
   const oldNum = parseInt(oldValue, 10);
   const newNum = parseInt(newValue, 10);
@@ -114,22 +108,6 @@ export function hasSizeChanged(oldValue, newValue, tolerance = 16) {
   return Math.abs(newNum - oldNum) > tolerance;
 }
 
-/**
- * Removes decoy/obfuscation elements (e.g. [data-0="0"]) from a post DOM element.
- * Tracks loop scan count directly on the element using an expando property to prevent
- * redundant DOM queries once the maximum scan threshold has been reached.
- *
- * @param {Element|null} post - The post container DOM element.
- * @param {Object} [options={}] - Configuration options.
- * @param {string} [options.propDS='cmf_dusted'] - Expando property key for tracking scans.
- * @param {number} [options.scanCountStart=0] - Initial scan count value.
- * @param {number} [options.scanCountMaxLoop=15] - Maximum scan loops before skipping.
- * @param {string} [options.selector='[data-0="0"]'] - CSS selector for decoy elements.
- * @returns {number} Number of elements removed, or 0 if skipped or invalid.
- *
- * @example
- * removeDustyElements(postElement, { propDS: 'cmf_dusted', scanCountMaxLoop: 15 });
- */
 export function removeDustyElements(post, options = {}) {
   if (!post || typeof post.querySelectorAll !== 'function') {
     return 0;
@@ -164,4 +142,3 @@ export function removeDustyElements(post, options = {}) {
   post[propDS] = scanCount + 1;
   return count;
 }
-

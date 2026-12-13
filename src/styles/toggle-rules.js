@@ -1,7 +1,7 @@
 /**
  * Returns CSS rules for toggle button appearance, position variants,
- * and dialog placement offsets (data-cmf-pos / data-cmf-dlg).
- * All position variants are pre-defined — JS only sets data-cmf-pos / data-cmf-dlg attributes.
+ * and dialog placement offsets driven by data-cmf-pos.
+ * All position variants are pre-defined — JS only sets data-cmf-pos attributes.
  * Defined as declarative CSS-in-JS style objects.
  * @module styles/toggle-rules
  * @param {{ showAtt: string }} vars
@@ -69,7 +69,7 @@ export function getToggleRules(vars) {
 
     // --- Facebook banner offset when toggle button is top-right ---
     {
-      selector: 'body:has(.fb-cmf-toggle[data-cmf-pos="top-right"]) div[role="banner"] > div:last-of-type div[role="navigation"], html[data-cmf-pos="top-right"] div[role="banner"] > div:last-of-type div[role="navigation"], body:has(.fb-cmf-toggle[data-cmf-pos="top-right"]) [role="banner"] > div:last-of-type [role="navigation"], html[data-cmf-pos="top-right"] [role="banner"] > div:last-of-type [role="navigation"]',
+      selector: 'html[data-cmf-pos="top-right"] div[role="banner"] > div:last-of-type div[role="navigation"], html[data-cmf-pos="top-right"] [role="banner"] > div:last-of-type [role="navigation"]',
       styles: {
         marginRight: '42px',
       },
@@ -81,9 +81,8 @@ export function getToggleRules(vars) {
       styles: { display: 'none !important' },
     },
 
-    // --- Dialog: position variant "left" (DEFAULT) ---
     {
-      selector: '.fb-cmf[data-cmf-dlg="left"]',
+      selector: '.fb-cmf',
       styles: {
         left: '4.25rem',
         right: 'auto',
@@ -93,9 +92,8 @@ export function getToggleRules(vars) {
       },
     },
 
-    // --- Dialog: position variant "right" ---
     {
-      selector: '.fb-cmf[data-cmf-dlg="right"]',
+      selector: 'html[data-cmf-pos="top-right"] .fb-cmf',
       styles: {
         right: '0.35rem',
         left: 'auto',

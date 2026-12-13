@@ -19,7 +19,6 @@ export default {
   "NF_SHARES": "# Mal geteilt",
   "NF_AUTO_REDIR_TO_MOST_RECENT": "Automatische Weiterleitung zur Seite „Neueste“",
   "NF_LIKES_MAXIMUM": "Maximale Anzahl an Likes",
-  "GF_PAID_PARTNERSHIP": "Bezahlte Werbepartnerschaft",
   "GF_SUGGESTIONS": "Vorschläge / Empfehlungen",
   "GF_SHORT_REEL_VIDEO": "Reel/kurzes Video",
   "GF_ANIMATED_GIFS_POSTS": "Animierte GIFs",
@@ -31,25 +30,6 @@ export default {
   "VF_ANIMATED_GIFS_PAUSE": "Animierte GIFs pausieren",
   "PP_ANIMATED_GIFS_POSTS": "Animierte GIFs",
   "PP_ANIMATED_GIFS_PAUSE": "Animierte GIFs pausieren",
-  "NF_BLOCKED_FEED": [
-    "Newsfeed",
-    "Gruppen-Feed",
-    "Video-Feed"
-  ],
-  "GF_BLOCKED_FEED": [
-    "Newsfeed",
-    "Gruppen-Feed",
-    "Video-Feed"
-  ],
-  "VF_BLOCKED_FEED": [
-    "Newsfeed",
-    "Gruppen-Feed",
-    "Video-Feed"
-  ],
-  "MP_BLOCKED_FEED": [
-    "Marktplatz-Feed"
-  ],
-  "PP_BLOCKED_FEED": "",
   "OTHER_INFO_BOX_CORONAVIRUS": "Coronavirus (Infobox)",
   "OTHER_INFO_BOX_CLIMATE_SCIENCE": "Klimawissenschaft (Infobox)",
   "OTHER_INFO_BOX_SUBSCRIBE": "Abonnieren (Infobox)",
@@ -93,13 +73,7 @@ export default {
   ],
   "CMF_DIALOG_LANGUAGE_LABEL": "Sprache meines Feeds-Dialogfelds säubern",
   "CMF_DIALOG_LANGUAGE": "Deutsch",
-  "CMF_DIALOG_LANGUAGE_DEFAULT": "Website-Sprache verwenden",
   "GM_MENU_SETTINGS": "Einstellungen",
-  "CMF_DIALOG_LOCATION": "Position des Dialogfelds \"Bereinige meine Feeds\"",
-  "CMF_DIALOG_OPTION": [
-    "linke Seite",
-    "rechte Seite"
-  ],
   "DLG_TIPS": "Tipps",
   "DLG_TIPS_CONTENT": "Wenn Sie den Cache Ihres Browsers leeren, werden Ihre Einstellungen auf die Standardwerte zurückgesetzt.\n\nVerwenden Sie die Schaltflächen \"Exportieren\" und \"Importieren\", um Ihre benutzerdefinierten Einstellungen zu sichern und wiederherzustellen.",
   "DLG_BUTTONS": [

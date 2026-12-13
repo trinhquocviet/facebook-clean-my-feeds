@@ -5,7 +5,6 @@ import {
   POST_PROP_DUSTED,
   POST_ATT_CHILD_FLAG,
   POST_ATT_TAB,
-  POST_ATT_MP_SKIP,
   REEL_VIDEO_ATT,
   MAIN_COLUMN_ATT,
   ICON_NEW_WINDOW_CLASS,
@@ -14,7 +13,6 @@ import {
   postPropDS,
   postAttChildFlag,
   postAttTab,
-  postAttMPSkip,
   rvAtt,
   mainColumnAtt,
   iconNewWindowClass,
@@ -34,7 +32,6 @@ describe('Constants Module', () => {
       expect(POST_PROP_DUSTED).toBe('cmfDusted');
       expect(POST_ATT_CHILD_FLAG).toBe('cmfcf');
       expect(POST_ATT_TAB).toBe('cmftsb');
-      expect(POST_ATT_MP_SKIP).toBe('cmfsmp');
       expect(REEL_VIDEO_ATT).toBe('cmfrv');
       expect(MAIN_COLUMN_ATT).toBe('cmfmc');
       expect(ICON_NEW_WINDOW_CLASS).toBe('cmf-link-new');
@@ -46,7 +43,6 @@ describe('Constants Module', () => {
       expect(postPropDS).toBe(POST_PROP_DUSTED);
       expect(postAttChildFlag).toBe(POST_ATT_CHILD_FLAG);
       expect(postAttTab).toBe(POST_ATT_TAB);
-      expect(postAttMPSkip).toBe(POST_ATT_MP_SKIP);
       expect(rvAtt).toBe(REEL_VIDEO_ATT);
       expect(mainColumnAtt).toBe(MAIN_COLUMN_ATT);
       expect(iconNewWindowClass).toBe(ICON_NEW_WINDOW_CLASS);

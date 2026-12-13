@@ -18,7 +18,6 @@ export default {
   "NF_SHARES": "# keer gedeeld",
   "NF_AUTO_REDIR_TO_MOST_RECENT": "Automatisch doorverwijzen naar de pagina \"Meest recent\"",
   "NF_LIKES_MAXIMUM": "Maximaal aantal likes",
-  "GF_PAID_PARTNERSHIP": "Betaald partnerschap",
   "GF_SUGGESTIONS": "Suggesties / Aanbevelingen",
   "GF_SHORT_REEL_VIDEO": "Spoel/korte video",
   "GF_ANIMATED_GIFS_POSTS": "Geanimeerde GIF's",
@@ -30,25 +29,6 @@ export default {
   "VF_ANIMATED_GIFS_PAUSE": "Geanimeerde GIF's pauzeren",
   "PP_ANIMATED_GIFS_POSTS": "Geanimeerde GIF's",
   "PP_ANIMATED_GIFS_PAUSE": "Geanimeerde GIF's pauzeren",
-  "NF_BLOCKED_FEED": [
-    "Nieuwsfeed",
-    "Groepsfeed",
-    "Videofeed"
-  ],
-  "GF_BLOCKED_FEED": [
-    "Nieuwsfeed",
-    "Groepsfeed",
-    "Videofeed"
-  ],
-  "VF_BLOCKED_FEED": [
-    "Nieuwsfeed",
-    "Groepsfeed",
-    "Videofeed"
-  ],
-  "MP_BLOCKED_FEED": [
-    "Marktplaatsfeed"
-  ],
-  "PP_BLOCKED_FEED": "",
   "OTHER_INFO_BOX_CORONAVIRUS": "Coronavirus (informatiebox)",
   "OTHER_INFO_BOX_CLIMATE_SCIENCE": "Klimaatwetenschap (informatiebox)",
   "OTHER_INFO_BOX_SUBSCRIBE": "Abonneren (informatievak)",
@@ -92,13 +72,7 @@ export default {
   ],
   "CMF_DIALOG_LANGUAGE_LABEL": "Maak mijn feeds dialoogvensterstaal schoon",
   "CMF_DIALOG_LANGUAGE": "Nederlands",
-  "CMF_DIALOG_LANGUAGE_DEFAULT": "Site-taal gebruiken",
   "GM_MENU_SETTINGS": "Instellingen",
-  "CMF_DIALOG_LOCATION": "Locatie van het dialoogvenster Mijn feeds opschonen",
-  "CMF_DIALOG_OPTION": [
-    "linkerkant",
-    "rechterkant"
-  ],
   "DLG_TIPS": "Tips",
   "DLG_TIPS_CONTENT": "Als u de cache van uw browser wist, worden uw instellingen teruggezet naar hun standaardwaarden.\n\nGebruik de knoppen \"Exporteren\" en \"Importeren\" om een back-up te maken van uw aangepaste instellingen en deze te herstellen.",
   "DLG_BUTTONS": [
