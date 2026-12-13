@@ -5,7 +5,7 @@
 ## Key Behavior
 
 - **Fast feature gate**: Exits before dirty checking when all profile options are disabled.
-- **Zero-serialization empty check & settled cache**: Iterates `NodeList` directly, checks `post.firstChild === null`, skips unchanged surviving posts via `scannedProfilePostsCache`, and stamps containers via `stampContainerClean`.
+- **Zero-serialization empty check & settled cache**: Resets `getPostBlocks` cache at pass start via `resetPostBlocksCache()`, iterates `NodeList` directly, checks `post.firstChild === null`, skips unchanged surviving posts via `scannedProfilePostsCache`, and stamps containers via `stampContainerClean`.
 
 ## Usage
 

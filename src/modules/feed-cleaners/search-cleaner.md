@@ -4,7 +4,7 @@
 
 ## Key Behavior
 
-- **Zero-serialization empty check & settled cache**: Iterates `NodeList` directly, skips empty posts via `post.firstChild === null`, skips unchanged surviving posts via `scannedSearchPostsCache` (resetting `VARS.echoCount = 0`), and stamps `mainColumn` via `stampContainerClean`.
+- **Zero-serialization empty check & settled cache**: Resets `getPostBlocks` cache at pass start via `resetPostBlocksCache()`, iterates `NodeList` directly, skips empty posts via `post.firstChild === null`, skips unchanged surviving posts via `scannedSearchPostsCache` (resetting `VARS.echoCount = 0`), and stamps `mainColumn` via `stampContainerClean`.
 
 ## Usage
 

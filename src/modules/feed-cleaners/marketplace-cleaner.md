@@ -4,7 +4,6 @@
 
 ## Key Behavior
 
-- **Single attribute lookup for skip check**: Reads `box.getAttribute(postAttMPSkip)` once instead of `hasAttribute` + `getAttribute`.
 - **Clean container stamping**: Calls `stampContainerClean(mainColumn)` after each pass to drain self-induced `MutationObserver` records.
 
 ## Usage

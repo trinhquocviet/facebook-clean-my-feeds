@@ -44,10 +44,6 @@ function appendOpenInNewTabIcon(blockOfIcons, newLink, doc) {
   blockOfIcons.appendChild(container);
 }
 
-export function getMosquitosQuery() {
-  return MOSQUITOS_QUERY;
-}
-
 export function swatTheMosquitos(post, win = typeof window !== 'undefined' ? window : null) {
   if (!win) {
     return;
@@ -94,10 +90,6 @@ export function nf_hasAnimatedGifContent(post, KeyWords) {
     return contentBlock.querySelector(MOSQUITOS_QUERY) !== null ? KeyWords.GF_ANIMATED_GIFS_POSTS : '';
   }
   return '';
-}
-
-export function gf_hasAnimatedGifContent(post, KeyWords) {
-  return nf_hasAnimatedGifContent(post, KeyWords);
 }
 
 export function getStoriesParent(element) {
@@ -177,11 +169,7 @@ export function nf_hideNumberOfShares(post, VARS) {
   }
 }
 
-export function gf_hideNumberOfShares(post, VARS) {
-  nf_hideNumberOfShares(post, VARS);
-}
-
-export function vf_hideSponsoredBlock(post, query, queryBlocks, VARS, log = '') {
+export function vf_hideSponsoredBlock(post, queryBlocks, VARS, log = '') {
   const videoBlocks = post.querySelectorAll(queryBlocks);
   if (videoBlocks.length < 3) {
     return;

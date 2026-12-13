@@ -35,8 +35,8 @@ export function createInitialState() {
     language: '',
     /** Active user settings dictionary loaded from IndexedDB */
     Options: {},
-    /** Flag indicating whether Options have been fully loaded */
     optionsReady: false,
+    optionsVersion: 0,
     /** Blocked keywords and regex rules */
     Filters: {},
     /** Token separator string for delimited keyword filters */

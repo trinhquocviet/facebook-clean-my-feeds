@@ -201,8 +201,8 @@ describe('modules/detection/rules', () => {
       const qsaSpy = spyOn(dom.document, 'querySelectorAll');
 
       try {
-        vf_hideDuplicateVideos(p1, '.post', (el, r) => hidden.push({ el, r }), { VF_DUPLICATE_VIDEOS: 'Dup' }, '', dom.document, seen);
-        vf_hideDuplicateVideos(p2, '.post', (el, r) => hidden.push({ el, r }), { VF_DUPLICATE_VIDEOS: 'Dup' }, '', dom.document, seen);
+        vf_hideDuplicateVideos(p1, (el, r) => hidden.push({ el, r }), { VF_DUPLICATE_VIDEOS: 'Dup' }, '', seen);
+        vf_hideDuplicateVideos(p2, (el, r) => hidden.push({ el, r }), { VF_DUPLICATE_VIDEOS: 'Dup' }, '', seen);
         expect(hidden.length).toBe(1);
         expect(hidden[0].el).toBe(p2);
         expect(qsaSpy).not.toHaveBeenCalled();

@@ -1,6 +1,7 @@
 import {
   nf_hasAnimatedGifContent,
   pp_isBlockedText,
+  resetPostBlocksCache,
   swatTheMosquitos,
   scrubInfoBoxes
 } from '@/modules/detection/index.js';
@@ -49,6 +50,7 @@ export function mopUpTheProfilePage({
   } = postObscurer || {};
 
   if (mainColumn) {
+    resetPostBlocksCache();
     const posts = actualDoc ? actualDoc.querySelectorAll(PROFILE_POSTS_QUERY) : [];
     const optionsSig = posts.length > 0 ? buildCleanerOptionsSignature(VARS) : '';
 
@@ -58,11 +60,13 @@ export function mopUpTheProfilePage({
         continue;
       }
 
-      if (isSettledPostUnchanged(scannedProfilePostsCache, post, optionsSig)) {
+      const settled = isSettledPostUnchanged(scannedProfilePostsCache, post, optionsSig);
+      if (settled.unchanged) {
         continue;
       }
 
       let hideReason = '';
+      let postMutated = false;
       const isSponsoredPost = false;
 
       if (nf_isPostAlreadyHidden && nf_isPostAlreadyHidden(post)) {
@@ -83,11 +87,13 @@ export function mopUpTheProfilePage({
       } else {
         if (VARS.Options?.PP_ANIMATED_GIFS_PAUSE) {
           swatTheMosquitos(post, windowObj);
+          postMutated = true;
         }
         if (VARS.hideAnInfoBox) {
           scrubInfoBoxes(post, VARS, KeyWords, masterKeyWords, hideBlock);
+          postMutated = true;
         }
-        recordSettledPost(scannedProfilePostsCache, post, optionsSig);
+        recordSettledPost(scannedProfilePostsCache, post, optionsSig, 0, postMutated ? null : settled.snapshot);
       }
     }
 

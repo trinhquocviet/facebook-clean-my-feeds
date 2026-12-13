@@ -1,6 +1,7 @@
 import {
   isSponsored,
   nf_isBlockedText,
+  resetPostBlocksCache,
   swatTheMosquitos,
   scrubInfoBoxes
 } from '@/modules/detection/index.js';
@@ -38,6 +39,7 @@ export function mopUpTheSearchFeed({
   } = postObscurer || {};
 
   if (VARS.Options?.NF_BLOCKED_ENABLED) {
+    resetPostBlocksCache();
     const posts = actualDoc ? actualDoc.querySelectorAll(SEARCH_POSTS_QUERY) : [];
     const optionsSig = posts.length > 0 ? buildCleanerOptionsSignature(VARS) : '';
 
@@ -47,13 +49,15 @@ export function mopUpTheSearchFeed({
         continue;
       }
 
-      if (isSettledPostUnchanged(scannedSearchPostsCache, post, optionsSig)) {
+      const settled = isSettledPostUnchanged(scannedSearchPostsCache, post, optionsSig);
+      if (settled.unchanged) {
         VARS.echoCount = 0;
         continue;
       }
 
       let hideReason = '';
       let isSponsoredPost = false;
+      let postMutated = false;
 
       if (nf_isPostAlreadyHidden && nf_isPostAlreadyHidden(post)) {
         hideReason = 'hidden';
@@ -76,11 +80,13 @@ export function mopUpTheSearchFeed({
         VARS.echoCount = 0;
         if (VARS.Options?.NF_ANIMATED_GIFS_PAUSE) {
           swatTheMosquitos(post, windowObj);
+          postMutated = true;
         }
         if (VARS.hideAnInfoBox) {
           scrubInfoBoxes(post, VARS, KeyWords, masterKeyWords, hideBlock);
+          postMutated = true;
         }
-        recordSettledPost(scannedSearchPostsCache, post, optionsSig);
+        recordSettledPost(scannedSearchPostsCache, post, optionsSig, 0, postMutated ? null : settled.snapshot);
       }
     }
   }

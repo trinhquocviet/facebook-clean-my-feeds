@@ -2,7 +2,6 @@ import { describe, it, expect, beforeEach, afterAll, spyOn } from 'bun:test';
 import {
   isSponsored,
   isAdTrackingUrl,
-  isSponsored_TrackingUrl,
   nf_isSponsored_Plain,
   nf_isSponsored_xlink,
   nf_isSponsored_ShadowRoot1,
@@ -197,8 +196,57 @@ describe('modules/detection/sponsored', () => {
       }
     });
 
-    it('exports isSponsored_TrackingUrl as an exact alias', () => {
-      expect(isSponsored_TrackingUrl).toBe(isAdTrackingUrl);
+    it('runs plain detection before document-wide xlink SVG scan', () => {
+      const root = dom.setHTML(`
+        <div class="post">
+          <div id="header"><span><a role="link"><span>Sponsored</span></a></span></div>
+        </div>
+      `);
+      const post = root.querySelector('.post');
+      const docQsaSpy = spyOn(dom.document, 'querySelectorAll');
+
+      try {
+        expect(isSponsored(post, VARS, dom.document)).toBe(true);
+        expect(docQsaSpy).not.toHaveBeenCalled();
+      } finally {
+        docQsaSpy.mockRestore();
+      }
+    });
+
+    it('re-validates cached xlink id if SVG disappears from DOM during SPA navigation', () => {
+      dom.setHTML(`
+        <svg id="svg-old"><use xlink:href="#txt-old"></use></svg>
+        <svg><text id="txt-old">Sponsored</text></svg>
+        <div class="post"><svg><use xlink:href="#svg-old"></use></svg></div>
+      `);
+      expect(isSponsored(dom.document.querySelector('.post'), VARS, dom.document)).toBe(true);
+
+      dom.setHTML(`
+        <svg id="svg-new"><use xlink:href="#txt-new"></use></svg>
+        <svg><text id="txt-new">Sponsored</text></svg>
+        <div class="post"><svg><use xlink:href="#svg-new"></use></svg></div>
+      `);
+      expect(isSponsored(dom.document.querySelector('.post'), VARS, dom.document)).toBe(true);
+    });
+
+    it('refreshes sponsored dictionary Set on same-length in-place mutation', () => {
+      const root = dom.setHTML(`
+        <div class="post">
+          <div id="header"><span><a role="link"><span>Promoted</span></a></span></div>
+        </div>
+      `);
+      const post = root.querySelector('.post');
+      VARS.dictionarySponsored = ['sponsored'];
+      expect(isSponsored(post, VARS, dom.document)).toBe(false);
+
+      VARS.dictionarySponsored[0] = 'promoted';
+      expect(isSponsored(post, VARS, dom.document)).toBe(true);
+    });
+
+    it('defaults to News Feed rules when VARS is omitted in isAdTrackingUrl', () => {
+      const longLink = 'https://www.facebook.com/ad/?__cft__[0]=' + 'a'.repeat(311);
+      const root = dom.setHTML(`<div class="post"><a href="${longLink}">Ad</a></div>`);
+      expect(isAdTrackingUrl(root.querySelector('.post'))).toBe(true);
     });
   });
 });

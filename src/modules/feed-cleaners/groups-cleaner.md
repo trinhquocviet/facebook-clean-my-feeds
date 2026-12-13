@@ -6,7 +6,7 @@
 
 - **Zero-copy post iteration & empty check**: Iterates `doc.querySelectorAll(query)` directly (no `Array.from()`) and skips empty posts with `post.firstChild === null`.
 - **Settled post memoization with `echoCount` parity**: Skips unchanged settled surviving posts via `scannedGroupsPostsCache` while still resetting `VARS.echoCount = 0` so consecutive hidden post grouping remains exact.
-- **Clean container stamping**: Calls `stampContainerClean(mainColumn)` and `stampContainerClean(elDialog)`.
+- **Clean container stamping & block cache reset**: Resets `getPostBlocks` cache at pass start via `resetPostBlocksCache()`, uses `nf_hasAnimatedGifContent` / `nf_hideNumberOfShares` directly, and calls `stampContainerClean(mainColumn)` and `stampContainerClean(elDialog)`.
 
 ## Usage
 

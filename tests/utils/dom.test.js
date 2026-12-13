@@ -1,7 +1,6 @@
 import { describe, test, expect, beforeEach, afterAll, spyOn } from 'bun:test';
 import {
   climbUpTheTree,
-  countDescendants,
   hasAtLeastDescendants,
   querySelectorAllNoChildren,
   hasSizeChanged,
@@ -42,19 +41,6 @@ describe('utils/dom', () => {
       const detached = dom.document.createElement('div');
       expect(climbUpTheTree(detached, 5)).toBe(null);
       expect(climbUpTheTree(null, 1)).toBe(null);
-    });
-  });
-
-  describe('countDescendants', () => {
-    test('counts matching descendants via querySelectorAll', () => {
-      dom.setHTML('<section id="box"><div><span>1</span></div><span>2</span><p>ignored</p></section>');
-      const box = dom.document.getElementById('box');
-      expect(countDescendants(box)).toBe(3);
-    });
-
-    test('returns 0 for null or invalid elements', () => {
-      expect(countDescendants(null)).toBe(0);
-      expect(countDescendants({})).toBe(0);
     });
   });
 

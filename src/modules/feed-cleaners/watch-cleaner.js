@@ -75,23 +75,28 @@ export function mopUpTheWatchVideosFeed({
           continue;
         }
 
-        if (isSettledPostUnchanged(scannedWatchPostsCache, post, optionsSig, maxLoop)) {
+        const settled = isSettledPostUnchanged(scannedWatchPostsCache, post, optionsSig, maxLoop);
+        if (settled.unchanged) {
           if (seenVideoIds) {
-            vf_hideDuplicateVideos(post, query, vf_hidePost, KeyWords, log, doc, seenVideoIds);
+            vf_hideDuplicateVideos(post, vf_hidePost, KeyWords, log, seenVideoIds);
           }
           continue;
         }
 
         let hideReason = '';
+        let postMutated = false;
 
         if (VARS.vfType === 'videos' && post[postPropDS] === undefined) {
           vf_setPostLinkToOpenInNewTab(post, doc);
+          postMutated = true;
         }
 
         if (nf_isPostAlreadyHidden(post)) {
           hideReason = 'hidden';
         } else {
-          doLightDusting(post, VARS);
+          if (doLightDusting(post, VARS) > 0) {
+            postMutated = true;
+          }
 
           if (hideReason === '' && VARS.Options?.VF_SPONSORED && isSponsored(post, VARS, doc)) {
             hideReason = KeyWords.SPONSORED;
@@ -103,7 +108,7 @@ export function mopUpTheWatchVideosFeed({
             hideReason = vf_isInstagram(post, KeyWords);
           }
           if (hideReason === '' && seenVideoIds) {
-            vf_hideDuplicateVideos(post, query, vf_hidePost, KeyWords, log, doc, seenVideoIds);
+            vf_hideDuplicateVideos(post, vf_hidePost, KeyWords, log, seenVideoIds);
             if (nf_isPostAlreadyHidden(post)) {
               hideReason = 'hidden';
             }
@@ -120,20 +125,27 @@ export function mopUpTheWatchVideosFeed({
         } else {
           if (VARS.Options?.VF_ANIMATED_GIFS_PAUSE) {
             swatTheMosquitos(post, windowObj);
+            postMutated = true;
           }
           if (VARS.hideAnInfoBox) {
             scrubInfoBoxes(post, VARS, KeyWords, masterKeyWords, hideBlock);
+            postMutated = true;
           }
           vf_scrubSponsoredBlock(post, KeyWords, hideBlock);
-          recordSettledPost(scannedWatchPostsCache, post, optionsSig, maxLoop);
+          recordSettledPost(scannedWatchPostsCache, post, optionsSig, maxLoop, postMutated ? null : settled.snapshot);
         }
 
-        vf_hideSponsoredBlock(post, query, queryBlocks, VARS, log);
+        vf_hideSponsoredBlock(post, queryBlocks, VARS, log);
       }
     } else {
-      const posts = doc.querySelectorAll(query);
+      const posts = container.querySelectorAll(query);
+      const optionsSig = posts.length > 0 ? buildCleanerOptionsSignature(VARS) : '';
       for (let i = 0; i < posts.length; i++) {
         const post = posts[i];
+        const settled = isSettledPostUnchanged(scannedWatchPostsCache, post, optionsSig);
+        if (settled.unchanged) {
+          continue;
+        }
         let hideReason = '';
 
         if (nf_isPostAlreadyHidden(post)) {
@@ -142,17 +154,26 @@ export function mopUpTheWatchVideosFeed({
           hideReason = vf_isBlockedText(post, queryBlocks, VARS, doc);
         }
 
-        if (hideReason.length > 0 && hideReason !== 'hidden') {
-          vf_hidePost(post, hideReason);
+        if (hideReason.length > 0) {
+          if (hideReason !== 'hidden') {
+            vf_hidePost(post, hideReason);
+          }
+        } else {
+          recordSettledPost(scannedWatchPostsCache, post, optionsSig, 0, settled.snapshot);
         }
       }
     }
 
-    stampContainerClean(container);
+    if (mainColumn) {
+      stampContainerClean(mainColumn);
+    }
+    if (elDialog) {
+      stampContainerClean(elDialog);
+    }
     VARS.noChangeCounter = 0;
   }
 
-  if (elDialog && VARS.Options?.NF_ANIMATED_GIFS_PAUSE) {
+  if (elDialog && VARS.Options?.VF_ANIMATED_GIFS_PAUSE) {
     swatTheMosquitos(elDialog, windowObj);
   }
 }

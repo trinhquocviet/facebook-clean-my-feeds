@@ -16,7 +16,6 @@ export {
 
 export {
   climbUpTheTree,
-  countDescendants,
   hasAtLeastDescendants,
   querySelectorAllNoChildren,
   hasSizeChanged,

@@ -33,9 +33,18 @@ function getSponsoredSet(VARS) {
   if (!Array.isArray(dict) || dict.length === 0) {
     return null;
   }
+  const version = typeof VARS?.optionsVersion === 'number' && VARS.optionsVersion > 0 ? VARS.optionsVersion : 0;
   let cached = dictionarySetCache.get(dict);
-  if (!cached || cached.length !== dict.length) {
-    cached = { length: dict.length, set: new Set(dict) };
+  if (version > 0) {
+    if (!cached || cached.version !== version) {
+      cached = { version, sig: null, set: new Set(dict) };
+      dictionarySetCache.set(dict, cached);
+    }
+    return cached.set;
+  }
+  const sig = dict.join('\0');
+  if (!cached || cached.sig !== sig) {
+    cached = { version: 0, sig, set: new Set(dict) };
     dictionarySetCache.set(dict, cached);
   }
   return cached.set;
@@ -47,16 +56,14 @@ export function resetSponsoredXlinkCache() {
 }
 
 export function nf_isSponsored_ShadowRoot1(post, VARS, doc = (typeof document !== 'undefined' ? document : null)) {
-  if (!doc || (typeof doc.getElementById !== 'function' && typeof doc.querySelector !== 'function')) {
+  if (!doc || typeof doc.getElementById !== 'function') {
     return false;
   }
   const elCanvas = post.querySelector(SHADOW_CANVAS_QUERY);
   if (elCanvas && elCanvas.parentElement) {
     const elementId = elCanvas.parentElement.getAttribute('aria-labelledby');
     if (elementId && elementId.charCodeAt(0) === 58) {
-      const elSpan = typeof doc.getElementById === 'function'
-        ? doc.getElementById(elementId)
-        : doc.querySelector(`[id="${elementId.replace(/(:)/g, '\\$1')}"]`);
+      const elSpan = doc.getElementById(elementId);
       if (elSpan) {
         const sponsoredSet = getSponsoredSet(VARS);
         if (sponsoredSet) {
@@ -69,16 +76,14 @@ export function nf_isSponsored_ShadowRoot1(post, VARS, doc = (typeof document !=
 }
 
 export function nf_isSponsored_ShadowRoot2(post, VARS, doc = (typeof document !== 'undefined' ? document : null)) {
-  if (!doc || (typeof doc.getElementById !== 'function' && typeof doc.querySelector !== 'function')) {
+  if (!doc || typeof doc.getElementById !== 'function') {
     return false;
   }
   const elUse = post.querySelector(SHADOW_SVG_USE_QUERY);
   if (elUse) {
     const elementId = elUse.href?.baseVal || elUse.getAttribute('href') || elUse.getAttribute('xlink:href') || '';
     if (elementId.length > 0 && elementId.charCodeAt(0) === 35) {
-      const elText = typeof doc.getElementById === 'function'
-        ? doc.getElementById(elementId.slice(1))
-        : doc.querySelector(elementId);
+      const elText = doc.getElementById(elementId.slice(1));
       if (elText) {
         const sponsoredSet = getSponsoredSet(VARS);
         if (sponsoredSet) {
@@ -93,6 +98,10 @@ export function nf_isSponsored_ShadowRoot2(post, VARS, doc = (typeof document !=
 export function nf_isSponsored_xlink(post, VARS, doc = (typeof document !== 'undefined' ? document : null)) {
   if (!doc || typeof doc.querySelectorAll !== 'function') {
     return false;
+  }
+
+  if (cachedSponsoredXlinkId && typeof doc.getElementById === 'function' && !doc.getElementById(cachedSponsoredXlinkId)) {
+    cachedSponsoredXlinkId = null;
   }
 
   if (!cachedSponsoredXlinkId) {
@@ -197,10 +206,10 @@ export function isSponsored(post, VARS, doc = (typeof document !== 'undefined' ?
   let isSponsoredPost = false;
 
   if (VARS.isNF) {
-    isSponsoredPost = nf_isSponsored_xlink(post, VARS, doc);
+    isSponsoredPost = nf_isSponsored_Plain(post, VARS);
 
     if (!isSponsoredPost) {
-      isSponsoredPost = nf_isSponsored_Plain(post, VARS);
+      isSponsoredPost = nf_isSponsored_xlink(post, VARS, doc);
     }
 
     if (!isSponsoredPost) {
@@ -218,7 +227,7 @@ export function isSponsored(post, VARS, doc = (typeof document !== 'undefined' ?
   return isSponsoredPost;
 }
 
-export function isAdTrackingUrl(post, VARS = {}) {
+export function isAdTrackingUrl(post, VARS = null) {
   if (!post || typeof post.querySelectorAll !== 'function') {
     return false;
   }
@@ -227,14 +236,15 @@ export function isAdTrackingUrl(post, VARS = {}) {
     return false;
   }
 
-  const paramMinSize = VARS?.isSF ? 250 : VARS?.isVF ? 299 : 311;
+  const feedVars = VARS || { isNF: true };
+  const paramMinSize = feedVars.isSF ? 250 : feedVars.isVF ? 299 : 311;
   let queries = null;
 
-  if (!VARS || VARS.isNF || VARS.isGF) {
+  if (feedVars.isNF || feedVars.isGF) {
     queries = NF_GF_CFT_QUERIES;
-  } else if (VARS.isVF) {
+  } else if (feedVars.isVF) {
     queries = VF_CFT_QUERIES;
-  } else if (VARS.isSF) {
+  } else if (feedVars.isSF) {
     queries = SF_CFT_QUERIES;
   }
 
@@ -266,5 +276,3 @@ export function isAdTrackingUrl(post, VARS = {}) {
 
   return false;
 }
-
-export const isSponsored_TrackingUrl = isAdTrackingUrl;

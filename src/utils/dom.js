@@ -12,13 +12,6 @@ export function climbUpTheTree(element, numberOfBranches = 1) {
   return current || null;
 }
 
-export function countDescendants(element, selector = 'div, span') {
-  if (!element || typeof element.querySelectorAll !== 'function') {
-    return 0;
-  }
-  return element.querySelectorAll(selector).length;
-}
-
 export function hasAtLeastDescendants(element, minCount, allowedTags = DEFAULT_DESCENDANT_TAGS) {
   if (!element || typeof element !== 'object') {
     return false;

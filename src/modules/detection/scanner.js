@@ -12,7 +12,10 @@ function getTagLower(element) {
   return element.localName || (element.tagName ? element.tagName.toLowerCase() : '');
 }
 
-function findClosestButton(startEl, cache) {
+function findClosestButton(startEl, cache, stopAt) {
+  if (!startEl) {
+    return null;
+  }
   if (cache.has(startEl)) {
     return cache.get(startEl);
   }
@@ -20,6 +23,11 @@ function findClosestButton(startEl, cache) {
   if (getTagLower(startEl) === 'div' && startEl.getAttribute?.('role') === 'button') {
     cache.set(startEl, startEl);
     return startEl;
+  }
+
+  if (startEl === stopAt) {
+    cache.set(startEl, null);
+    return null;
   }
 
   const directParent = startEl.parentElement;
@@ -48,6 +56,9 @@ function findClosestButton(startEl, cache) {
       break;
     }
     trail.push(current);
+    if (current === stopAt) {
+      break;
+    }
     current = current.parentElement;
   }
 
@@ -83,8 +94,13 @@ function collectTreeText(
     return;
   }
 
-  let btnCache = closestButtonCache;
-  let complexityCache = buttonComplexityCache;
+  let btnCache = closestButtonCache || new Map();
+  let complexityCache = buttonComplexityCache || new Map();
+
+  const blockAncestorBtn = findClosestButton(theNode, btnCache, null);
+  if (blockAncestorBtn && isComplexButton(blockAncestorBtn, complexityCache)) {
+    return;
+  }
 
   for (; element; element = element.nextElementSibling) {
     if (!SCAN_CHILD_TAGS.has(getTagLower(element))) {
@@ -112,7 +128,8 @@ function collectTreeText(
         continue;
       }
 
-      if (elParentTN === 'div' && elParent.getAttribute('role') === 'button') {
+      const isParentButton = elParentTN === 'div' && elParent.getAttribute('role') === 'button';
+      if (isParentButton) {
         const grandParent = elParent.parentElement;
         if (grandParent && getTagLower(grandParent) !== 'object') {
           continue;
@@ -138,10 +155,16 @@ function collectTreeText(
         continue;
       }
 
-      if (!btnCache) {
-        btnCache = new Map();
+      let elGeneric = null;
+      if (isParentButton) {
+        elGeneric = elParent;
+      } else if (elParent !== theNode) {
+        if (!btnCache) {
+          btnCache = new Map();
+        }
+        elGeneric = findClosestButton(elParent.parentElement, btnCache, theNode);
       }
-      const elGeneric = findClosestButton(elParent, btnCache);
+
       if (elGeneric) {
         if (!complexityCache) {
           complexityCache = new Map();
@@ -184,22 +207,11 @@ function collectImageAltText(theNode, outputSet, skipEmpty) {
 }
 
 export function doLightDusting(post, VARS) {
-  const maxLoop = VARS?.scanCountMaxLoop ?? 10;
-  if (post && typeof post[postPropDS] === 'number' && post[postPropDS] >= maxLoop) {
-    return 0;
-  }
-
   return removeDustyElements(post, {
     propDS: postPropDS,
     scanCountStart: VARS?.scanCountStart ?? 0,
-    scanCountMaxLoop: maxLoop
+    scanCountMaxLoop: VARS?.scanCountMaxLoop ?? 10
   });
-}
-
-export function scanTreeForText(theNode, doc = document) {
-  const textSet = new Set();
-  collectTreeText(theNode, doc, textSet, false);
-  return Array.from(textSet);
 }
 
 export function mp_scanTreeForText(theNode, doc = document) {
@@ -226,12 +238,6 @@ export function mp_scanTreeForText(theNode, doc = document) {
   }
 
   return arrayTextValues;
-}
-
-export function scanImagesForAltText(theNode) {
-  const altSet = new Set();
-  collectImageAltText(theNode, altSet, false);
-  return Array.from(altSet);
 }
 
 export function extractTextContent(post, selectorOrBlocks, maxBlocks, doc = document) {

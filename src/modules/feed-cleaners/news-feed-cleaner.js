@@ -15,6 +15,7 @@ import {
   nf_postExceedsLikeCount,
   nf_hasAnimatedGifContent,
   nf_isBlockedText,
+  resetPostBlocksCache,
   swatTheMosquitos,
   scrubInfoBoxes,
   nf_hideNumberOfShares,
@@ -53,6 +54,7 @@ export function mopUpTheNewsFeed({
   } = postObscurer;
 
   if (mainColumn) {
+    resetPostBlocksCache();
     if (VARS.Options?.NF_TABLIST_STORIES_REELS_ROOMS) {
       nf_scrubTheTabbies(VARS, KeyWords, hideFeature, doc);
     }
@@ -77,17 +79,21 @@ export function mopUpTheNewsFeed({
         continue;
       }
 
-      if (isSettledPostUnchanged(scannedPostsCache, post, optionsSig, maxLoop)) {
+      const settled = isSettledPostUnchanged(scannedPostsCache, post, optionsSig, maxLoop);
+      if (settled.unchanged) {
         continue;
       }
 
       let hideReason = '';
       let isSponsoredPost = false;
+      let postMutated = false;
 
       if (nf_isPostAlreadyHidden(post)) {
         hideReason = 'hidden';
       } else {
-        doLightDusting(post, VARS);
+        if (doLightDusting(post, VARS) > 0) {
+          postMutated = true;
+        }
 
         if (hideReason === '' && VARS.Options?.NF_REELS_SHORT_VIDEOS) {
           hideReason = nf_isReelsAndShortVideos(post, KeyWords, VARS);
@@ -141,14 +147,17 @@ export function mopUpTheNewsFeed({
       } else {
         if (VARS.Options?.NF_ANIMATED_GIFS_PAUSE) {
           swatTheMosquitos(post, windowObj);
+          postMutated = true;
         }
         if (VARS.hideAnInfoBox) {
           scrubInfoBoxes(post, VARS, KeyWords, masterKeyWords, hideBlock);
+          postMutated = true;
         }
         if (VARS.Options?.NF_SHARES) {
           nf_hideNumberOfShares(post, VARS);
+          postMutated = true;
         }
-        recordSettledPost(scannedPostsCache, post, optionsSig, maxLoop);
+        recordSettledPost(scannedPostsCache, post, optionsSig, maxLoop, postMutated ? null : settled.snapshot);
       }
     }
 

@@ -30,7 +30,6 @@ removeDustyElements(post, { propDS: 'cmf_dusted', scanCountMaxLoop: 10 });
 ### Exports & Constants
 - `DEFAULT_DESCENDANT_TAGS = new Set(['div', 'span'])` (module-private default for `hasAtLeastDescendants`)
 - `climbUpTheTree(element, numberOfBranches = 1) -> Element | Node | null`
-- `countDescendants(element, selector = 'div, span') -> number`
 - `hasAtLeastDescendants(element, minCount, allowedTags = DEFAULT_DESCENDANT_TAGS) -> boolean`
 - `querySelectorAllNoChildren(container = document, queries = [], minText = 0, executeAllQueries = false) -> Element[]`
 - `hasSizeChanged(oldValue, newValue, tolerance = 16) -> boolean`

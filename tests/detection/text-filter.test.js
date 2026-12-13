@@ -1,9 +1,9 @@
 import { describe, it, expect, beforeEach, afterAll, spyOn } from 'bun:test';
 import {
   getPostBlocks,
+  resetPostBlocksCache,
   isGloballyBlockedText,
   nf_isBlockedText,
-  mp_getBlockedPrices,
   mp_doBlockingByBlockedText
 } from '@/modules/detection/text-filter.js';
 import { createInitialState } from '@/state/index.js';
@@ -15,6 +15,7 @@ describe('modules/detection/text-filter', () => {
 
   beforeEach(() => {
     dom.reset();
+    resetPostBlocksCache();
     VARS = createInitialState();
   });
 
@@ -116,20 +117,11 @@ describe('modules/detection/text-filter', () => {
       try {
         expect(nf_isBlockedText(post, VARS, dom.document)).toBe('giveaway');
         expect(qsaSpy).toHaveBeenCalledTimes(1);
+        expect(getPostBlocks(post).length).toBe(2);
+        expect(qsaSpy).toHaveBeenCalledTimes(1);
       } finally {
         qsaSpy.mockRestore();
       }
-    });
-  });
-
-  describe('mp_getBlockedPrices', () => {
-    it('returns matched price string from marketplace price block', () => {
-      VARS.Filters.MP_BLOCKED_TEXT = ['$0', 'free'];
-      VARS.Filters.MP_BLOCKED_TEXT_LC = ['$0', 'free'];
-
-      const root = dom.setHTML('<div class="price-box"><span>Free</span></div>');
-      const matched = mp_getBlockedPrices(root.querySelector('.price-box'), VARS, dom.document);
-      expect(matched).toBe('free');
     });
   });
 

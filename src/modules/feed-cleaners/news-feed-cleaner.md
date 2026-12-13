@@ -6,7 +6,7 @@
 
 - **Zero-serialization empty check**: Skips virtualized empty posts via `post.firstChild === null` instead of `post.innerHTML.length === 0`.
 - **Settled post memoization**: Uses `scannedPostsCache` (`WeakMap`) via `post-cache.js` to skip full 14-rule re-evaluation on settled unchanged surviving posts.
-- **Clean container stamping**: Calls `stampContainerClean(mainColumn)` and `stampContainerClean(elDialog)` to update `mainColumnAtt` and drain self-induced `MutationObserver` records.
+- **Clean container stamping & block cache reset**: Resets `getPostBlocks` cache at pass start via `resetPostBlocksCache()` and calls `stampContainerClean(mainColumn)` and `stampContainerClean(elDialog)` to update `mainColumnAtt` and drain self-induced `MutationObserver` records.
 
 ## Usage
 

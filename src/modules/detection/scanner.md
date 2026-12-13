@@ -20,11 +20,11 @@ flowchart TD
 
 ## Key Behavior
 
-- **Cheap DOM guards before normalization**: `scanTreeForText` inspects direct `div`/`blockquote`/`span` children via `firstElementChild`/`nextElementSibling`, checks `aria-hidden`, `<title>`, and direct `div[role="button"]` parent rules before reading `nodeValue` or calling `cleanText`, and skips tokens with length `<= 1` or `'facebook'` (length-gated) before ancestor checks.
-- **Unbounded ancestor memoization**: `findClosestButton(startEl, cache)` preserves full unbounded `closest('div[role="button"]')` semantics (never depth-capped, staying resilient to Facebook DOM nesting shifts) using a per-scan path-compressed `Map`.
-- **Early-exit widget complexity check**: `isComplexButton` checks `hasAtLeastDescendants(buttonEl, 2)` and caches the boolean per button element instead of running full `querySelectorAll('div, span')` on every text node.
-- **Pre-queried block support**: `extractTextContent` accepts either a CSS selector string or pre-queried `NodeList`/array of blocks, using `hasAtLeastDescendants(block, 1)` for existence checks and sharing the button caches and reusable `Set` across all blocks of a post.
-- **Zero-allocation dust fast-path**: `doLightDusting` returns `0` immediately when `post[postPropDS]` has already reached `scanCountMaxLoop`.
+- **Cheap DOM guards before normalization**: `collectTreeText` inspects direct `div`/`blockquote`/`span` children via `firstElementChild`/`nextElementSibling`, checks `aria-hidden`, `<title>`, and direct `div[role="button"]` parent rules before reading `nodeValue` or calling `cleanText`, and skips tokens with length `<= 1` or `'facebook'` (length-gated) before ancestor checks.
+- **Once-per-block ancestor check + root-bounded climb**: `collectTreeText` checks `findClosestButton(theNode, btnCache, null)` once per block to preserve full ancestor-button exclusion (bailing out before creating a `TreeWalker` if the block sits inside a complex `div[role="button"]`); all inner text nodes then climb via `findClosestButton(elParent.parentElement, btnCache, theNode)` and stop at `theNode` without walking to `<html>`.
+- **Early-exit widget complexity check**: `isComplexButton` checks `hasAtLeastDescendants(buttonEl, 2)` and caches the boolean per button element.
+- **Pre-queried block support**: `extractTextContent` accepts either a CSS selector string or pre-queried `NodeList`/array of blocks, sharing button caches and a reusable `Set` across all blocks of a post.
+- **Single dusting guard**: `doLightDusting` delegates directly to `removeDustyElements` (which enforces the `scanCountMaxLoop` fast-exit).
 
 ## Usage
 
@@ -48,21 +48,18 @@ const mpTokens = mp_scanTreeForText(priceBlock, document);
 - `SHOW_TEXT = (typeof NodeFilter !== 'undefined' && NodeFilter.SHOW_TEXT) ? NodeFilter.SHOW_TEXT : 4`
 - `SCAN_CHILD_TAGS = new Set(['div', 'blockquote', 'span'])`
 - `doLightDusting(post, VARS) -> number`
-- `scanTreeForText(theNode, doc = document) -> string[]`
 - `mp_scanTreeForText(theNode, doc = document) -> string[]`
-- `scanImagesForAltText(theNode) -> string[]`
 - `extractTextContent(post, selectorOrBlocks, maxBlocks, doc = document) -> string[]`
 
 ### State & Invariants
-- Module holds no persistent DOM references; `closestButtonCache` and `buttonComplexityCache` are local `Map` instances scoped to a single `collectTreeText` invocation (no memory retention across scans).
-- `findClosestButton` walks `parentElement` all the way to root until hitting a cached element, a `div[role="button"]`, or `null`, then caches every node in `trail` -> exact equivalence to `elParent.closest('div[role="button"]')` regardless of wrapper depth.
-- `scanTreeForText` preserves empty lines produced by `val.split('\n')` (`skipEmptyLines = false`), while `extractTextContent` excludes empty strings (`skipEmptyLines = true`).
+- Module holds no persistent DOM references; `closestButtonCache` and `buttonComplexityCache` are local `Map` instances scoped to a single `extractTextContent` invocation.
+- `findClosestButton` is called once with `stopAt = null` on `theNode` (caching the block's ancestor button result on `theNode`), and with `stopAt = theNode` for every descendant text node inside the block.
 
 ### Execution Rules
 - Direct child elements with `aria-hidden="false"` are skipped; text nodes whose direct parent has `aria-hidden="true"` or tag `title` are skipped.
 - Direct parent `div[role="button"]` is skipped unless its `parentElement` is `<object>` (preserves "Anonymous participant" group post headers).
-- Any text node whose nearest `div[role="button"]` ancestor has `>= 2` `div`/`span` descendants is excluded.
-- `scanImagesForAltText` skips images with empty `alt` or `naturalWidth <= 32` (when `naturalWidth !== undefined`) and deduplicates via `Set`.
+- Any text node whose nearest `div[role="button"]` ancestor within the scanned block has `>= 2` `div`/`span` descendants is excluded.
+- `collectImageAltText` skips images with empty `alt` or `naturalWidth <= 32` (when `naturalWidth !== undefined`) and deduplicates via `Set`.
 
 ### Codebase Coupling
 - **Re-exported by**: `src/modules/detection/index.js`

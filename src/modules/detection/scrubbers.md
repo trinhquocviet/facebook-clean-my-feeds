@@ -6,7 +6,7 @@
 
 - **Zero layout thrashing in `swatTheMosquitos`**: Separates all `win.getComputedStyle(sibling).opacity` reads into Pass 1 before executing `.click()` and `setAttribute(postAtt, '1')` writes in Pass 2.
 - **Fixed share-count exclusion selector**: `nf_hideNumberOfShares` uses `:not([${postAtt}])` (previously missing attribute brackets), preventing already-hidden share counters from being re-matched and re-stamped on every tick.
-- **Single-pass block & existence queries**: `nf_hasAnimatedGifContent` / `gf_hasAnimatedGifContent` reuse `getPostBlocks(post)` and `querySelector(MOSQUITOS_QUERY) !== null`; `nf_cleanTheConsoleTable` uses `querySelector`, `firstElementChild`, and `firstChild !== null` (no `innerHTML` serialization); new-tab link injectors use `querySelector` instead of `querySelectorAll(...)[0]`.
+- **Single-pass block & existence queries**: `nf_hasAnimatedGifContent` reuses `getPostBlocks(post)` and `querySelector(MOSQUITOS_QUERY) !== null`; `nf_cleanTheConsoleTable` uses `querySelector`, `firstElementChild`, and `firstChild !== null` (no `innerHTML` serialization); new-tab link injectors use `querySelector` instead of `querySelectorAll(...)[0]`.
 
 ## Usage
 
@@ -26,17 +26,14 @@ nf_cleanTheConsoleTable('Sponsored', KeyWords, nf_hidePost, document);
 *Extends the Key Behavior above with exact symbols, invariants, and cross-module dependencies.*
 
 ### Exports & Constants
-- `getMosquitosQuery() -> string`
 - `swatTheMosquitos(post, win = window) -> void`
 - `nf_hasAnimatedGifContent(post, KeyWords) -> string`
-- `gf_hasAnimatedGifContent(post, KeyWords) -> string`
 - `getStoriesParent(element) -> HTMLElement | null`
 - `nf_scrubTheTabbies(VARS, KeyWords, hideFeature, doc = document) -> void`
 - `nf_scrubTheSurvey(KeyWords, hideFeature, doc = document) -> void`
 - `scrubInfoBoxes(post, VARS, KeyWords, masterKeyWords, hideBlock) -> void`
 - `nf_hideNumberOfShares(post, VARS) -> void`
-- `gf_hideNumberOfShares(post, VARS) -> void`
-- `vf_hideSponsoredBlock(post, query, queryBlocks, VARS, log = '') -> void`
+- `vf_hideSponsoredBlock(post, queryBlocks, VARS, log = '') -> void`
 - `vf_scrubSponsoredBlock(post, KeyWords, hideBlock) -> void`
 - `nf_cleanTheConsoleTable(findItem, KeyWords, nf_hidePost, doc = document) -> void`
 - `gf_cleanTheConsoleTable(findItem, KeyWords, hideFeature, doc = document) -> void`

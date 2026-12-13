@@ -4,10 +4,11 @@ import {
   gf_isSuggested,
   gf_isShortReelVideo,
   gf_isBlockedText,
-  gf_hasAnimatedGifContent,
+  resetPostBlocksCache,
+  nf_hasAnimatedGifContent,
   swatTheMosquitos,
   scrubInfoBoxes,
-  gf_hideNumberOfShares,
+  nf_hideNumberOfShares,
   gf_cleanTheConsoleTable,
   gf_setPostLinkToOpenInNewTab
 } from '@/modules/detection/index.js';
@@ -41,13 +42,16 @@ function processGroupPost(post, ctx) {
     return;
   }
 
-  if (isSettledPostUnchanged(scannedGroupsPostsCache, post, optionsSig, maxLoop)) {
+  const settled = isSettledPostUnchanged(scannedGroupsPostsCache, post, optionsSig, maxLoop);
+  if (settled.unchanged) {
     VARS.echoCount = 0;
     return;
   }
 
+  let postMutated = false;
   if (isMultiGroupStream && VARS.gfType === 'groups' && post[postPropDS] === undefined) {
     gf_setPostLinkToOpenInNewTab(post, log, doc);
+    postMutated = true;
   }
 
   let hideReason = '';
@@ -55,7 +59,9 @@ function processGroupPost(post, ctx) {
   if (nf_isPostAlreadyHidden(post)) {
     hideReason = 'hidden';
   } else {
-    doLightDusting(post, VARS);
+    if (doLightDusting(post, VARS) > 0) {
+      postMutated = true;
+    }
 
     if (isMultiGroupStream) {
       if (hideReason === '' && VARS.Options?.GF_SPONSORED && isSponsored(post, VARS, doc)) {
@@ -73,7 +79,7 @@ function processGroupPost(post, ctx) {
       hideReason = gf_isBlockedText(post, VARS, doc);
     }
     if (hideReason === '' && VARS.Options?.GF_ANIMATED_GIFS_POSTS) {
-      hideReason = gf_hasAnimatedGifContent(post, KeyWords);
+      hideReason = nf_hasAnimatedGifContent(post, KeyWords);
     }
   }
 
@@ -86,14 +92,17 @@ function processGroupPost(post, ctx) {
     VARS.echoCount = 0;
     if (VARS.Options?.GF_ANIMATED_GIFS_PAUSE) {
       swatTheMosquitos(post, windowObj);
+      postMutated = true;
     }
     if (VARS.hideAnInfoBox) {
       scrubInfoBoxes(post, VARS, KeyWords, masterKeyWords, hideBlock);
+      postMutated = true;
     }
     if (VARS.Options?.GF_SHARES) {
-      gf_hideNumberOfShares(post, VARS);
+      nf_hideNumberOfShares(post, VARS);
+      postMutated = true;
     }
-    recordSettledPost(scannedGroupsPostsCache, post, optionsSig, maxLoop);
+    recordSettledPost(scannedGroupsPostsCache, post, optionsSig, maxLoop, postMutated ? null : settled.snapshot);
   }
 }
 
@@ -122,6 +131,7 @@ export function mopUpTheGroupsFeed({
   } = postObscurer;
 
   if (mainColumn) {
+    resetPostBlocksCache();
     const isMultiGroupStream =
       VARS.gfType === 'groups' || VARS.gfType === 'groups-recent' || VARS.gfType === 'search';
 

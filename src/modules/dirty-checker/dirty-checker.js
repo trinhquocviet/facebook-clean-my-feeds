@@ -1,7 +1,26 @@
 import { hasSizeChanged } from '@/utils/index.js';
 import { mainColumnAtt } from '@/constants/index.js';
 
+const CLEAN_MARKER = 'clean';
+
+const OBSERVED_ATTRIBUTES = [
+  'href',
+  'aria-labelledby',
+  'aria-hidden'
+];
+
 let observedContainers = new WeakMap();
+const activeObserverEntries = new Set();
+
+function pruneDetachedObservers() {
+  for (const entry of activeObserverEntries) {
+    const el = entry.ref ? entry.ref.deref() : entry.el;
+    if (!el || (entry.wasConnected && el.isConnected === false)) {
+      entry.observer.disconnect();
+      activeObserverEntries.delete(entry);
+    }
+  }
+}
 
 function getMutationObserverCtor(element) {
   const viewCtor = element?.ownerDocument?.defaultView?.MutationObserver;
@@ -17,6 +36,8 @@ function ensureObserved(element) {
     return state;
   }
 
+  pruneDetachedObservers();
+
   state = { mutated: true, observer: null };
   const ObserverCtor = getMutationObserverCtor(element);
   if (ObserverCtor) {
@@ -27,9 +48,18 @@ function ensureObserved(element) {
       observer.observe(element, {
         childList: true,
         subtree: true,
-        characterData: true
+        characterData: true,
+        attributes: true,
+        attributeFilter: OBSERVED_ATTRIBUTES
       });
       state.observer = observer;
+      const entry = {
+        observer,
+        wasConnected: Boolean(element.isConnected),
+        ref: typeof WeakRef === 'function' ? new WeakRef(element) : null,
+        el: typeof WeakRef === 'function' ? null : element
+      };
+      activeObserverEntries.add(entry);
     } catch {
       state.observer = null;
     }
@@ -44,32 +74,46 @@ function isContainerDirty(element) {
     return false;
   }
 
+  const isNew = !observedContainers.has(element);
   const state = ensureObserved(element);
-  const prevLength = element.getAttribute(mainColumnAtt);
+  const prevMarker = element.getAttribute(mainColumnAtt);
 
-  if (prevLength === null) {
+  if (prevMarker === null) {
     state.mutated = false;
     return true;
   }
 
-  if (state.observer !== null && !state.mutated) {
-    if (typeof state.observer.takeRecords !== 'function' || state.observer.takeRecords().length === 0) {
+  if (state.observer !== null) {
+    if (isNew) {
+      state.mutated = false;
+      if (prevMarker === CLEAN_MARKER) {
+        return false;
+      }
+      return hasSizeChanged(prevMarker, element.innerHTML.length);
+    }
+    const hasPendingRecords =
+      typeof state.observer.takeRecords === 'function' &&
+      state.observer.takeRecords().length > 0;
+    if (!state.mutated && !hasPendingRecords) {
       return false;
     }
+    state.mutated = false;
+    return true;
   }
 
   state.mutated = false;
-  return hasSizeChanged(prevLength, element.innerHTML.length);
+  return hasSizeChanged(prevMarker, element.innerHTML.length);
 }
 
 export function stampContainerClean(element) {
   if (!element) {
     return;
   }
-  if (typeof element.setAttribute === 'function') {
-    element.setAttribute(mainColumnAtt, (element.innerHTML?.length ?? 0).toString());
-  }
   const state = observedContainers.get(element);
+  if (typeof element.setAttribute === 'function') {
+    const marker = state?.observer ? CLEAN_MARKER : (element.innerHTML?.length ?? 0).toString();
+    element.setAttribute(mainColumnAtt, marker);
+  }
   if (state) {
     if (state.observer && typeof state.observer.takeRecords === 'function') {
       state.observer.takeRecords();
@@ -79,6 +123,10 @@ export function stampContainerClean(element) {
 }
 
 export function resetDirtyCheckerCache() {
+  for (const entry of activeObserverEntries) {
+    entry.observer.disconnect();
+  }
+  activeObserverEntries.clear();
   observedContainers = new WeakMap();
 }
 

@@ -1,5 +1,5 @@
 import { climbUpTheTree, sanitizeReason } from '@/utils/index.js';
-import { mainColumnAtt, postAtt, postAttMPSkip } from '@/constants/index.js';
+import { mainColumnAtt, postAtt } from '@/constants/index.js';
 import { mp_doBlockingByBlockedText } from '@/modules/detection/index.js';
 import { stampContainerClean } from '@/modules/dirty-checker/index.js';
 
@@ -31,10 +31,6 @@ export function mp_hideSponsoredItems(VARS, KeyWords, doc = typeof document !== 
   for (let i = 0; i < items.length; i++) {
     const box = items[i].parentElement;
     if (!box) {
-      continue;
-    }
-    const skipLen = box.getAttribute(postAttMPSkip);
-    if (skipLen !== null && box.innerHTML.length === parseInt(skipLen, 10)) {
       continue;
     }
     mp_hideBox(box, KeyWords.SPONSORED, VARS);

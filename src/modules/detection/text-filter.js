@@ -1,5 +1,5 @@
 import { findFirstMatch, findFirstMatchRegExp } from '@/utils/index.js';
-import { postAtt, postAttMPSkip } from '@/constants/index.js';
+import { postAtt } from '@/constants/index.js';
 import { extractTextContent, mp_scanTreeForText } from './scanner.js';
 
 const BLOCKS_QUERY_8 =
@@ -16,20 +16,26 @@ const MP_ITEM_QUERIES = [
   `div[style]:not([${postAtt}]) > div > div > span > div > div > a[href*="/marketplace/np/item/"]`
 ];
 
+let postBlocksCache = new WeakMap();
+
+export function resetPostBlocksCache() {
+  postBlocksCache = new WeakMap();
+}
+
 function hasActiveFilter(enabled, terms) {
   return Boolean(enabled && Array.isArray(terms) && terms.length > 0);
 }
 
-function getBlocksQuery(post) {
-  const blocks = post.querySelectorAll(BLOCKS_QUERY_8);
-  return blocks.length <= 1 ? BLOCKS_QUERY_9 : BLOCKS_QUERY_8;
-}
-
 export function getPostBlocks(post) {
-  const blocks = post.querySelectorAll(BLOCKS_QUERY_8);
-  if (blocks.length <= 1) {
-    return post.querySelectorAll(BLOCKS_QUERY_9);
+  let blocks = postBlocksCache.get(post);
+  if (blocks !== undefined) {
+    return blocks;
   }
+  blocks = post.querySelectorAll(BLOCKS_QUERY_8);
+  if (blocks.length <= 1) {
+    blocks = post.querySelectorAll(BLOCKS_QUERY_9);
+  }
+  postBlocksCache.set(post, blocks);
   return blocks;
 }
 
@@ -42,9 +48,6 @@ export function isGloballyBlockedText(postTexts, VARS) {
   }
   return findFirstMatch(postTexts, VARS.Filters.GLOBAL_BLOCKED_TEXT_LC);
 }
-
-export const nf_getBlocksQuery = getBlocksQuery;
-export const gf_getBlocksQuery = getBlocksQuery;
 
 function matchFeedBlockedText(post, getBlocksOrSelector, maxBlocks, feedEnabled, feedIsRe, feedTerms, VARS, doc) {
   const hasFeedFilter = hasActiveFilter(feedEnabled, feedTerms);
@@ -120,31 +123,6 @@ export function pp_isBlockedText(post, VARS, doc = document) {
   );
 }
 
-export function mp_getBlockedPrices(elBlockOfText, VARS, doc = document) {
-  if (VARS?.Filters?.MP_BLOCKED_TEXT?.length > 0) {
-    const itemPrices = mp_scanTreeForText(elBlockOfText, doc);
-    return findFirstMatch(itemPrices, VARS.Filters.MP_BLOCKED_TEXT_LC);
-  }
-  return '';
-}
-
-export function mp_getBlockedTextDescription(collectionBlocksOfText, VARS, skipFirstBlock = true, doc = document) {
-  if (VARS?.Filters?.MP_BLOCKED_TEXT_DESCRIPTION?.length > 0) {
-    const startIndex = skipFirstBlock ? 1 : 0;
-    for (let i = startIndex; i < collectionBlocksOfText.length; i++) {
-      const descriptionText = mp_scanTreeForText(collectionBlocksOfText[i], doc).join(' ');
-      const blockedText = VARS.Options.MP_BLOCKED_RE
-        ? findFirstMatchRegExp(descriptionText, VARS.Filters.MP_BLOCKED_TEXT_DESCRIPTION_LC)
-        : findFirstMatch(descriptionText, VARS.Filters.MP_BLOCKED_TEXT_DESCRIPTION_LC);
-
-      if (blockedText.length > 0) {
-        return blockedText;
-      }
-    }
-  }
-  return '';
-}
-
 export function mp_doBlockingByBlockedText(VARS, mp_hideBox, doc = document) {
   let items = [];
   for (let i = 0; i < MP_ITEM_QUERIES.length; i++) {
@@ -154,8 +132,8 @@ export function mp_doBlockingByBlockedText(VARS, mp_hideBox, doc = document) {
     }
   }
 
-  const hasPriceFilter = (VARS?.Filters?.MP_BLOCKED_TEXT?.length ?? 0) > 0;
-  const hasDescFilter = (VARS?.Filters?.MP_BLOCKED_TEXT_DESCRIPTION?.length ?? 0) > 0;
+  const hasPriceFilter = (VARS?.Filters?.MP_BLOCKED_TEXT_LC?.length ?? 0) > 0;
+  const hasDescFilter = (VARS?.Filters?.MP_BLOCKED_TEXT_DESCRIPTION_LC?.length ?? 0) > 0;
   const hasGlobalFilter = hasActiveFilter(
     VARS?.Options?.GLOBAL_BLOCKED_ENABLED,
     VARS?.Filters?.GLOBAL_BLOCKED_TEXT_LC
@@ -164,11 +142,6 @@ export function mp_doBlockingByBlockedText(VARS, mp_hideBox, doc = document) {
   for (const item of items) {
     const box = item.closest ? item.closest('div[style]') : null;
     if (!box) {
-      continue;
-    }
-
-    const skipLen = box.getAttribute(postAttMPSkip);
-    if (skipLen !== null && box.innerHTML.length === parseInt(skipLen, 10)) {
       continue;
     }
 
