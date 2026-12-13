@@ -74,4 +74,47 @@ describe('modules/style-injector', () => {
     addExtraCSS(VARS, masterKeyWords, dom.document);
     expect(styleEl.textContent.length).toBe(lenBefore);
   });
+
+  it('addCSS skips DOM rewrite when stylesheet text is unchanged', () => {
+    addCSS(VARS, dom.document);
+    const styleEl = dom.document.getElementById(VARS.cssID);
+    const firstTextNode = styleEl.firstChild;
+    const textBefore = styleEl.textContent;
+
+    addCSS(VARS, dom.document);
+
+    expect(styleEl.firstChild).toBe(firstTextNode);
+    expect(styleEl.textContent).toBe(textBefore);
+  });
+
+  it('addCSS restores single text node if stylesheet children were tampered', () => {
+    addCSS(VARS, dom.document);
+    const styleEl = dom.document.getElementById(VARS.cssID);
+    const expectedText = styleEl.textContent;
+    styleEl.appendChild(dom.document.createTextNode('/* extra */'));
+    expect(styleEl.childNodes.length).toBe(2);
+
+    addCSS(VARS, dom.document);
+
+    expect(styleEl.childNodes.length).toBe(1);
+    expect(styleEl.textContent).toBe(expectedText);
+  });
+
+  it('addExtraCSS switches position from top-right to bottom-left cleanly with single stylesheet child', () => {
+    dom.setHTML('<div class="fb-cmf-toggle"></div>');
+    addCSS(VARS, dom.document);
+    VARS.Options = {
+      CMF_BTN_OPTION: '1',
+      CMF_DIALOG_OPTION: '0'
+    };
+    addExtraCSS(VARS, masterKeyWords, dom.document);
+    expect(dom.document.documentElement.getAttribute('data-cmf-pos')).toBe('top-right');
+
+    VARS.Options.CMF_BTN_OPTION = '0';
+    addExtraCSS(VARS, masterKeyWords, dom.document);
+
+    const styleEl = dom.document.getElementById(VARS.cssID);
+    expect(dom.document.documentElement.getAttribute('data-cmf-pos')).toBe('bottom-left');
+    expect(styleEl.childNodes.length).toBe(1);
+  });
 });

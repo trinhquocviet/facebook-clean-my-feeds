@@ -62,6 +62,27 @@ describe('utils/css-builder', () => {
       expect(compiled[0].styles).toBe('background-color: #000; border-radius: 4px;');
       expect(compiled[1].styles).toBe('font-weight: bold;');
     });
+
+    test('returns same rule object reference for already-normalized string styles', () => {
+      const normalizedRule = { selector: '.clean', styles: 'display: none;' };
+      const compiled = compileRules([normalizedRule]);
+      expect(compiled[0]).toBe(normalizedRule);
+    });
+
+    test('returns new rule object for style objects and multiline or untrimmed strings', () => {
+      const objectRule = { selector: '.obj', styles: { color: 'red' } };
+      const multilineRule = { selector: '.multi', styles: 'color: red;\n  margin: 4px;\n' };
+      const paddedRule = { selector: '.padded', styles: '  display: block;  ' };
+
+      const compiled = compileRules([objectRule, multilineRule, paddedRule]);
+
+      expect(compiled[0]).not.toBe(objectRule);
+      expect(compiled[0].styles).toBe('color: red;');
+      expect(compiled[1]).not.toBe(multilineRule);
+      expect(compiled[1].styles).toBe('color: red; margin: 4px;');
+      expect(compiled[2]).not.toBe(paddedRule);
+      expect(compiled[2].styles).toBe('display: block;');
+    });
   });
 
   describe('transformStyleObjects (build-time)', () => {

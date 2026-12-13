@@ -146,13 +146,25 @@ describe('styles/index', () => {
       expect(footerBtn).toBeUndefined();
     });
 
-    test('contains declarative top-right banner offset rule', () => {
+    test('contains declarative top-right banner offset rule keyed on html data-cmf-pos without :has()', () => {
       const rules = getToggleRules(dummyVars);
       const bannerRule = rules.find(r => r.selector.includes('role="banner"') && r.selector.includes('top-right'));
       expect(bannerRule).toBeDefined();
-      expect(bannerRule.selector).toContain(':has(.fb-cmf-toggle[data-cmf-pos="top-right"])');
+      expect(bannerRule.selector).toContain('html[data-cmf-pos="top-right"]');
+      expect(bannerRule.selector).not.toContain(':has(');
       expect(bannerRule.styles).toContain('margin-right: 42px');
     });
+  });
+
+  test('no rule from getPostHideRules, getDialogRules, or getToggleRules uses :has() selector', () => {
+    const allRules = [
+      ...getPostHideRules(dummyVars),
+      ...getDialogRules(dummyVars),
+      ...getToggleRules(dummyVars),
+    ];
+    for (const rule of allRules) {
+      expect(rule.selector).not.toContain(':has(');
+    }
   });
 });
 
